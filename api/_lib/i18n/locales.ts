@@ -81,8 +81,8 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
   vi: L('vi', 'Tiếng Việt', 'Vietnamese', 'latin', ['other'], { hemispheres: 'BNĐT' }),
   fa: L('fa', 'فارسی', 'Persian', 'arabic', ['one', 'other'], { dir: 'rtl', intl: 'fa-u-nu-latn' }),
   // Added 2026-11-29 in Hindi's place (owner: Hindi is no longer a language of the app; a browser that asks for it
-  // reads English, as for any language we don't speak). Unlisted until its copy is in: reachable by ?hl=hu only.
-  hu: L('hu', 'Magyar', 'Hungarian', 'latin', ['one', 'other'], { listed: false }),
+  // reads English, as for any language we don't speak).
+  hu: L('hu', 'Magyar', 'Hungarian', 'latin', ['one', 'other']),
 }
 
 export const DEFAULT_LOCALE: Locale = 'en'
