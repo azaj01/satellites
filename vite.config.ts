@@ -164,6 +164,9 @@ const SCRIPT_FONTS: Record<string, RegExp> = {
   // Latin languages whose own letters (ł ż ś, ş ğ ı) live in the brand faces' latin-ext files (keyed by locale)
   pl: LATIN_EXT,
   tr: LATIN_EXT,
+  // Hungarian's ő and ű are there too (á é í ó ö ú ü are in the latin files): the sans for the sub line's «műholdat»,
+  // the mono for the labels. Not the serif italic: the hero's accent («téged») has neither letter.
+  hu: /^(?:.*\/)?(instrument-sans-latin-ext-standard-normal|martian-mono-latin-ext-standard-normal)-[\w-]+\.woff2$/,
   // Vietnamese sets every role in faces of its own (scripts.css): their latin and Vietnamese files, the accent's one.
   // Not the Latin Extended-A files, which only a Polish or Czech name asks for.
   vi: /^(?:.*\/)?(noto-sans-latin-wdth-normal|noto-sans-vietnamese-wdth-normal|jetbrains-mono-(latin|vietnamese)-wght300-700|noto-serif-display-vietnamese-italic-320-62)-[\w-]+\.woff2$/,
