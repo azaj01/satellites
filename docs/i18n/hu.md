@@ -754,8 +754,15 @@ Hungarian has its own everyday names for towns in the neighbouring countries (*P
 Marosvásárhely, Nagyvárad, Újvidék, Szabadka, Ungvár, Eszék, Bécs*). They are what a Hungarian reader types and
 expects, exactly as a German page says *Mailand*: a matter of language, not a claim. The where line always names
 today's country and region (*Kolozsvár · Kolozs megye, Románia*). A name that is only historic for a place Hungarian
-now calls by its own name is search-only (`~`), never shown. *Kijev* is the Hungarian name of Ukraine's capital in the
-table (the form the Hungarian Geographical Names Committee keeps); *Kijiv* finds it too.
+now calls by its own name is search-only (`~`), never shown: *Fiume, Zára, Póla* (Rijeka, Zadar, Pula), *Boroszló*
+(Wrocław), *Grác* (Graz), *Kisinyov* (Chișinău), *Konstantinápoly, Drinápoly, Rodostó*. Hungarian names are written
+only where they are living ones: Slovakia, Transylvania, Vojvodina, Transcarpathia, Burgenland and inland Croatia
+(towns from 5,000 people), not the whole of Romania, Serbia or Ukraine, where the data lists medieval names. Hungary's
+own counties are *vármegye*, their official name since 2023 (*megye* typed in a search still finds them); Romania's
+and Croatia's are *megye*, Slovakia's regions *kerület*. *Kijev* is the Hungarian name of Ukraine's capital in the
+table (the form the Hungarian Geographical Names Committee keeps); *Kijiv* finds it too. Left for the owner to rule on
+if a reader objects: *Kalkutta* for Kolkata, *Komárom* for Komárno (the town across the river from Hungary's Komárom;
+*Révkomárom* finds it), the Hungarian forms of the Gaza Strip's towns.
 
 ### 8.5 Place labels are data
 
