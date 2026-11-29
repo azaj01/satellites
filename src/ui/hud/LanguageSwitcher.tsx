@@ -1,7 +1,7 @@
 /**
  * The language switcher: a quiet mono line in the top-left readout (after "How this works") that opens a hairline
- * menu of the languages, each written in its own script, the current one marked with the signal diamond ("you are
- * here", DESIGN §2). Most visitors never need it (index.html chooses from the browser); it is for the reader whose
+ * menu of the languages, each written in its own script beside its flag (./flags.tsx: found by sight before twenty
+ * names are read; owner, 2026-11-29), the current one marked with the signal diamond ("you are here", DESIGN §2). Most visitors never need it (index.html chooses from the browser); it is for the reader whose
  * browser speaks a language they don't want here, so it is always visible but never loud.
  *
  * The menu is a portal on <body> above the panels (the bottom sheet can cover the HUD's corner), placed from the
@@ -21,6 +21,7 @@ import { LOCALE_INFO, type Locale } from '../../../api/_lib/i18n/locales'
 import enSwitcher from '@/i18n/en/switcher'
 import { setLocale, useLocale, useMsgs } from '@/i18n/runtime'
 import { useBackLayer } from '@/lib/backStack'
+import { Flag } from './flags'
 import s from './LanguageSwitcher.module.css'
 
 /** Least distance from the menu to the viewport's edges (the menu's max-width in the CSS keeps the same). */
@@ -252,7 +253,10 @@ export function LanguageSwitcher({ className }: { className?: string }) {
                       data-busy={busy === l ? '' : undefined}
                       onClick={() => void pick(l)}
                     >
-                      <span className={s.mark} aria-hidden="true" />
+                      <span className={s.lead} aria-hidden="true">
+                        <Flag locale={l} className={s.flag} />
+                        <span className={s.mark} />
+                      </span>
                       <span className={s.name} dir={li.dir}>
                         {li.native}
                       </span>
