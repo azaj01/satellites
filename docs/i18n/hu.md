@@ -498,21 +498,22 @@ Source of truth: `src/i18n/hu/verdicts.ts`; the card mirrors it.
 | off-nadir / off straight down | *a függőlegestől … eltéréssel / eltérve*; label *Nézési szög* | never *nadír* in running text |
 | straight down | egyenesen lefelé | |
 | altitude | magasság; *786 km magasan* | |
-| elevation (above the horizon) | in a sentence *…°-kal a horizontod fölött*; as a readout label *Eleváció* (the trackers' word; *Horizont fölött* does not fit a readout cell) | |
+| elevation (above the horizon) | in a sentence *…°-kal a horizontod fölött*; as a readout label *Eleváció* (the trackers' word; *Horizont fölött* does not fit a readout cell); the geometry grid, which has the room, says *Horizontod fölött* | |
 | speed | sebesség | |
 | pixel / per pixel | képpont / képpontonként | *pixel* only inside product names |
 | resolution | felbontás | |
 | closest (approach) | legközelebb | |
 | closest look | legközelebbről (chip); *a legközelebbi felvétel* (sentence) | |
 | clear (no cloud) | felhőtlen | *clearest look*: *a legtisztább felvétel* |
-| clouded over | beborult | |
-| cloud / cloud cover | felhő / felhőzet | |
+| clouded over / clouded | beborult (the cover's chip, the card, a spoken row: every photo of the week, or 90 % and more) / felhős (the tag with a percentage from 70 %: *Felhős · 81%*) | |
+| cloud / cloud cover | felhő / felhőzet; in a caption beside a percentage *Felhő 25%* (*Felhőzet* cut the caption on a 360 px phone) | |
+| thin cirrus | fátyolfelhő (*vékony fátyolfelhő*); the readout's value *Fátyol* | |
 | archive | archívum | *image archives*: *képarchívumok* |
 | public / made public / published | nyilvános / közzétesz / közzétesz (*közzétett felvétel*) | |
 | commercial | kereskedelmi | |
 | operator | üzemeltető | never *operátor* |
 | steerable camera | irányítható kamera | *fixed camera*: *rögzített kamera* |
-| in range / within view | hatótávolságon belül / látótávolságon belül | |
+| in range / within view | hatótávolságon belül / látótávolságon belül in a sentence, *[PLACE] … látóterébe került* in a headline, *Látótérben* in the replay's legend | |
 | orbit / orbital elements | pálya / pályaelemek | *orbital catalog*: *pályakatalógus* |
 | geostationary | geostacionárius | |
 | timeline | idővonal | |
