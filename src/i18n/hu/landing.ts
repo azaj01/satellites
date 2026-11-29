@@ -23,6 +23,10 @@
  *    the unit («10 km-es», §6.3).
  *  - «Bemérés…» for the chip while locating (§3.7): the word for a position fix, and about as wide as «A közelben»,
  *    so the chip row does not shift.
+ *  - The mouse hint beside «Vagy próbáld ki» is clipped where it runs out of room, and that lead is 15 characters
+ *    against the English 6, so the hint is the bare invitation («Vagy tűzz jelölőt a földgömbre») and leaves the
+ *    click unsaid: with a mouse there is no other way to do it. The browser cannot share «a helyzetedet»: the
+ *    position is the reader's, as in every other locate error, not the browser's own.
  */
 import type en from '../en/landing'
 import { dateFormat } from '../../../api/_lib/i18n/dates'
@@ -107,14 +111,15 @@ const landing: typeof en = {
     denied: 'A helyhozzáférés le van tiltva. Engedélyezd a böngésződ beállításaiban, vagy keress egy helyet.',
     unavailable: `A helyzeted most nem érhető el. ${INSTEAD}`,
     timeout: 'A helyzeted meghatározása túl sokáig tartott. Próbáld újra, vagy keress egy helyet.',
-    unsupported: `Ez a böngésző nem tudja megosztani a helyzetét. ${INSTEAD}`,
+    unsupported: `Ez a böngésző nem tudja megosztani a helyzetedet. ${INSTEAD}`,
     insecure: `A helymeghatározáshoz biztonságos (https) kapcsolat kell. ${INSTEAD}`,
     other: `A helyzeted most nem érhető el. ${INSTEAD}`,
   },
 
   // ── Examples ──────────────────────────────────────────────────────────────────────────────
   orTry: 'Vagy próbáld ki',
-  pinHint: 'Vagy kattints a földgömbre, és tűzz le egy jelölőt',
+  // Clipped, not wrapped, right of «02 / Vagy próbáld ki»: 283 px of room at 1024, 310 at 1280 (this is 248).
+  pinHint: 'Vagy tűzz jelölőt a földgömbre',
   examplesLabel: 'Példahelyek',
   dropPin: 'Jelölő letűzése',
   chipName: (label: string, sublabel: string) => (sublabel ? `${label}, ${sublabel}` : label),

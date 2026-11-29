@@ -11,7 +11,9 @@
  *  - A year never takes a suffix (*2015-ben* depends on how the number is read): it stands before the postposition
  *    «óta» («2015 óta», §5.4), and is never grouped.
  *  - A frame is a «képkocka»; a clear look is a «felhőtlen felvétel», singular after a number («11 felhőtlen
- *    felvétel», §5.3). Only the waiting step says «képek», where the row with its counter has no room (§0, §7).
+ *    felvétel», §5.3). The waiting step drops the noun («Felhőtlenek válogatása»): the row with its counter has no
+ *    room for it (§7), and the adjective alone names the clear ones. The line under the too-cloudy head wraps on
+ *    a phone, so a year is tied to its «óta» and the needed count to «kell» (U+00A0).
  *  - The single-season loop (war zones, glaciers) names only its season, as the guide's whole phrase («minden évben
  *    ősszel»), and its note says only what the pictures show («Minden évben ugyanaz az évszak látható»): never why
  *    (§8.2).
@@ -73,7 +75,7 @@ const timelapse: typeof en = {
   // ── The caption ───────────────────────────────────────────────────────────────────────────
   captionYearly: (count: number) => `${looks(count)} · évente egy`,
   captionSeason: (count: number, season: SeasonName) => `${looks(count)} · ${EACH[season]}`,
-  captionGathering: (since: number) => `Évente egy felhőtlen felvétel · ${since} óta`,
+  captionGathering: (since: number) => `Évente egy felhőtlen felvétel · ${since}\u00a0óta`,
   // Why there is no loop, in the caption's own terms: too few clear looks (the head and `tooFew` say the rest).
   captionShort: 'Itt nincs elég felhőtlen felvétel',
   captionError: 'Az archívum nem válaszolt',
@@ -88,16 +90,16 @@ const timelapse: typeof en = {
 
   // ── The waiting screen ────────────────────────────────────────────────────────────────────
   listing: 'Archívum átnézése',
-  // «képek»: with «03 / 12» beside it the row must fit a phone's ~280 px picture, where «felvételek kiválasztása»
-  // would not.
-  choosing: 'Felhőtlen képek válogatása',
+  // With «03 / 12» beside it the row is cut by the picture's edge: 245 px here, where «Felhőtlen képek válogatása»
+  // was 277 px in a phone's ~280 px picture (256 px on a small phone held sideways).
+  choosing: 'Felhőtlenek válogatása',
   developing: 'Képkockák előhívása',
-  choosingProgress: (done: number, total: number) => `Felhőtlen képek válogatása: ${f.int(done)} kész, összesen ${f.int(total)}`,
+  choosingProgress: (done: number, total: number) => `Felhőtlenek válogatása: ${f.int(done)} kész, összesen ${f.int(total)}`,
   developingProgress: (done: number, total: number) => `Képkockák előhívása: ${f.int(done)} kész, összesen ${f.int(total)}`,
   // The bar above already names the feature; the line under this head says how many clear looks there are.
   tooCloudy: 'Itt túl sok a felhő.',
   tooFew: (count: number, since: number, needed: number) =>
-    `${since} óta ${count === 0 ? 'nincs felhőtlen felvétel' : looks(count)} · ${f.int(needed)} kell`,
+    `${since}\u00a0óta ${count === 0 ? 'nincs felhőtlen felvétel' : looks(count)} · ${f.int(needed)}\u00a0kell`,
   noAnswer: 'Az archívum nem válaszolt.',
   unreachable: 'A Planetary Computer nem érhető el',
   retry: 'Újra',

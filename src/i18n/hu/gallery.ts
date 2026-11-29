@@ -18,9 +18,15 @@
  *    slot that takes its room from the caption beside it (§7). «Megnyitás» stands in the same slot on the last clear
  *    look, the same width.
  *  - Zoom owns «Nagyítás» in the viewer (lightbox.ts), so the F key's expand is «nagyban»: «Megnyitás nagyban (F)».
- *  - Chips and statuses are mono caps in measured boxes, so they are nouns or one-word states: «Mind · Részletes ·
- *    Időjárás · Radar», «Felhős · 86%», «Fátyolfelhő» (the everyday word for thin cirrus). The two waiting chips carry
- *    their ending on our own noun, before the countdown («Áthaladásig · T−00:00:41»).
+ *  - Chips and statuses are mono caps in measured boxes, so they are nouns or one-word states: «Felhős · 86%»,
+ *    «Fátyolfelhő» (the everyday word for thin cirrus). The two waiting chips carry their ending on our own noun,
+ *    before the countdown («Áthaladásig · T−00:00:41»).
+ *  - The filter is «Mind · Fotók · Időjárás · Radar». The detailed segment is Sentinel-2 and Landsat, exactly what
+ *    the guide calls «fotó» (§0), and the footnote's «részletes felvétel (Sentinel-2, Landsat, 10–30 m)» names the
+ *    same set. «Részletes» was measured in the bar: with four segments and the last clear look's counter it pushed
+ *    the ‹ › 16 px out of the 382 px dock and 18 px out of the 350 px one; «Fotók» leaves 14 px and 10 px. For the
+ *    same reason the past window's counter is «27 a hétről» (the week the headline dates), inside the 12 characters
+ *    the box has, where «27 azon a héten» is 15.
  *  - North is «É», as every Hungarian readout writes the compass (§0). A number never parts from its unit (U+00A0),
  *    and a percent sign follows its number without a space (§6.3).
  */
@@ -46,7 +52,7 @@ const gallery: typeof en = {
   // ── the bar over the photos ──────────────────────────────────────────────────────────────
   barLabel: 'Felvételek',
   filterLabel: 'Felvételek szűrése',
-  filter: { all: 'Mind', detailed: 'Részletes', weather: 'Időjárás', radar: 'Radar' },
+  filter: { all: 'Mind', detailed: 'Fotók', weather: 'Időjárás', radar: 'Radar' },
   filterTitle: {
     all: 'Minden felvétel: elöl a legközelebbi, utána a legújabbtól visszafelé',
     detailed: 'Sentinel-2 és Landsat, képpontonként 10–30\u00a0m',
@@ -54,7 +60,7 @@ const gallery: typeof en = {
     radar: 'Sentinel-1 radarfelvételek, képpontonként 20\u00a0m: felhőn át, éjjel-nappal',
   },
   photosThisWeek: (n: number) => `${f.int(n)} a héten`,
-  photosThatWeek: (n: number) => `${f.int(n)} azon a héten`,
+  photosThatWeek: (n: number) => `${f.int(n)} a hétről`,
   prevPhoto: 'Előző felvétel',
   prevTitle: 'Előző (←)',
   nextPhoto: 'Következő felvétel',

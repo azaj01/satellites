@@ -16,10 +16,11 @@
  * letűzve: 43.4723°N 80.5449°W.»). The arrow's name is a te imperative («…: mutasd, …»), because it is an
  * invitation, not a standard command (§1.3); the × is the action noun «Jelölő eltávolítása». The key is «az Entert»:
  * a suffix on a key's name, which is ours, not a runtime slot. The move hint leads with what it is for
- * («Áthelyezés:»), then the te imperative; it drops "anywhere", as the caption must fit a 320 px phone on one line.
- * The no-3D reason says the browser has no WebGL 2 («nincs») where English says it is off: «ki van kapcsolva» with
- * «ebben a böngészőben» does not fit a 375 px phone on one line, and «nincs» is true whichever way the browser lacks
- * it.
+ * («Áthelyezés:»), then the te imperative, and says where to hold («máshol») rather than what: the pin goes where
+ * the finger is, and the caption must fit a 320 px phone on one line (269 px with its padding; with «a földgömböt»
+ * it was 317). The no-3D reason says the browser has no WebGL 2 («nincs») where English says it is off: «ki van
+ * kapcsolva» does not fit a 375 px phone on one line, and «nincs» is true whichever way the browser lacks it. The
+ * browser is the reader's («A böngésződben», §1.4), which is also shorter than the English line.
  */
 import type en from '../en/globe'
 import { fmt } from '../../../api/_lib/i18n/format'
@@ -58,7 +59,7 @@ const globe: typeof en = {
     searchTitle: 'Keresés itt (Enter)',
     removeAria: 'Jelölő eltávolítása',
     removeTitle: 'Jelölő eltávolítása (Esc)',
-    moveHint: 'Áthelyezés: tartsd nyomva a földgömböt',
+    moveHint: 'Áthelyezés: tartsd nyomva máshol',
     droppedAt: (coords: string) => `Jelölő letűzve: ${coords}.`,
     droppedIn: (place: string) => `${place}: jelölő letűzve. Nyomd meg az Entert vagy a nyilat, hogy lásd, mi haladt el fölötte.`,
     droppedUnnamed: 'Jelölő letűzve. Nyomd meg az Entert vagy a nyilat, hogy lásd, mi haladt el fölötte.',
@@ -66,7 +67,7 @@ const globe: typeof en = {
 
   noGl: {
     title: 'A 3D nézet nem érhető el',
-    reason: 'Ebben a böngészőben nincs WebGL 2',
+    reason: 'A böngésződben nincs WebGL 2',
   },
 }
 export default globe

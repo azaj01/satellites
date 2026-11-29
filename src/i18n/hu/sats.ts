@@ -17,10 +17,11 @@
  * cannot be read as the swath; a radar band keeps its Latin letter in the established compound («C-sávú», «X-sávú»),
  * and NISAR's two are «frekvenciasáv». "Images" is «felvételt készít» (never «fényképez», §0), "watched" the
  * product's «figyeli», "full disk" «teljes korong», "agile" «gyorsan irányítható» (the glossary's «irányítható
- * kamera»), "tasked" «megrendelésre», with «meghatározott helyekre» and no strike word for "targets". "Not counted"
- * is ours to say, so it is «nem számoljuk … közé»; "operational" is «operatív», the meteorologists' word. A spotlight
- * mode keeps its name. «Dél-Korea» is how Hungarian names the country. A year is followed by «óta» or by our noun
- * («2000 novembere óta»); Tiangong's «2021-ben» is fixed copy, not a slot, so the suffix is ours to write.
+ * kamera»), "tasked" «megrendelésre», with «a kijelölt helyek felé» and no strike word for "targets"; a "product"
+ * is what the operator issues («…felvételeit 50 cm-es képpontokkal adják ki»), not «terméket szolgáltat». "Not
+ * counted" is ours to say, so it is «nem számoljuk … közé»; "operational" is «operatív», the meteorologists' word. A
+ * spotlight mode keeps its name. «Dél-Korea» is how Hungarian names the country. A year is followed by «óta» or by
+ * our noun («2000 novembere óta»); Tiangong's «2021-ben» is fixed copy, not a slot, so the suffix is ours to write.
  *
  * Numbers are written the Hungarian way: a decimal comma («1,1 km»), four digits closed («3040 km», §6.2), and a
  * no-break space between a number and its unit or noun. Facts are exactly the English's: nothing is added.
@@ -71,11 +72,11 @@ const sats: typeof en = {
     worldview3: 'Képalkotó 31\u00a0cm-es pankromatikus képpontokkal és 16\u00a0spektrális csatornával.',
     geoeye1: 'Képalkotó 41\u00a0cm-es pankromatikus képpontokkal; 2008 óta kering.',
     worldviewLegion: 'A Maxar cég egyik WorldView Legion képalkotója, nagyjából 30\u00a0cm-es képpontokkal.',
-    skysat: 'A Planet cég gyorsan irányítható képalkotója, nagyjából 50\u00a0cm-es képpontokkal; megrendelésre irányítják meghatározott helyekre.',
+    skysat: 'A Planet cég gyorsan irányítható képalkotója, nagyjából 50\u00a0cm-es képpontokkal; megrendelésre fordítják a kijelölt helyek felé.',
     pelican: 'A Planet cég újabb, gyorsan irányítható, nagy felbontású képalkotója.',
-    superDove: 'A Planet cég egyik SuperDove kisműholdja (CubeSat); a flotta naponta felvételt készít a Föld szárazföldjeinek nagy részéről, körülbelül 3\u00a0m-es felbontással.',
+    superDove: 'A Planet cég egyik SuperDove CubeSat műholdja; a flotta naponta felvételt készít a Föld szárazföldjeinek nagy részéről, körülbelül 3\u00a0m-es felbontással.',
     blacksky: 'A BlackSky cég gyakran visszatérő képalkotója, nagyjából 1\u00a0m-es vagy kisebb képpontokkal.',
-    pleiades: 'Gyorsan irányítható képalkotó; 50\u00a0cm-es pankromatikus termékeket szolgáltat.',
+    pleiades: 'Gyorsan irányítható képalkotó; a pankromatikus felvételeit 50\u00a0cm-es képpontokkal adják ki.',
     pleiadesNeo: 'Gyorsan irányítható képalkotó 30\u00a0cm-es natív képpontokkal.',
     spot6: 'Nagy területet lefedő képalkotó 1,5\u00a0m-es pankromatikus képpontokkal és 60\u00a0km széles pásztázási sávval.',
     spot7: 'A SPOT 6 ikertestvére; Azerbajdzsán üzemelteti Azersky néven.',

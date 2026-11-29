@@ -17,6 +17,9 @@
  *    «csatorna», as in sats.ts and the pass view («sáv» is the swath).
  *  - "Spy satellites" is «felderítő műholdak», the Hungarian term for reconnaissance satellites: §2.3 keeps
  *    «kémműhold» out of the product.
+ *  - The credits section is «Készítők és források»: its rows are the maker, the ask, the data's sources and the
+ *    typefaces' makers, and «Források» alone would leave the first and the last out. An image is matched to the
+ *    pass «amelyiken készült»: a pass is an event, it makes nothing.
  *  - The tilting row quotes the verdict's title in „…” («Ide nézhetett», §3.6); verdictMore is the next sentence after
  *    each definition from the 'verdicts' namespace, and «megtette-e» follows the could definition's «odanézett-e».
  *  - No name takes a suffix: satellites and services are subjects, stand after a colon, or lend the case to our noun
@@ -24,9 +27,9 @@
  *    stands before its singular noun («16 893 objektumot»), zero is its own sentence («egyetlen objektumot sem»,
  *    §5.3), and the stamp follows a colon. The one exception is «az X-en»: fixed copy, and how Hungarian writes it.
  *  - The north arrow is «É», as the photo viewer labels it (gallery.ts). The privacy rows say exactly what the
- *    English says, with no reassurance added (§8.1); a cookie is «süti». Licence lines, product, agency and person
- *    names stay as they are; OpenStreetMap's credit is in its Hungarian form. A number is tied to its unit by a
- *    no-break space (§6.3).
+ *    English says, with no reassurance added (§8.1); a cookie is «süti», which a host «elhelyez». Licence lines,
+ *    product, agency and person names stay as they are; OpenStreetMap's credit is in its Hungarian form. A number
+ *    is tied to its unit by a no-break space (§6.3).
  */
 import type en from '../en/about'
 import type { AboutPart, LinkPart } from '../en/about'
@@ -53,7 +56,7 @@ const about: typeof en = {
     words: 'Mit jelentenek a címkék',
     accuracy: 'Amit nem látunk',
     privacy: 'Adatvédelem',
-    credits: 'Források',
+    credits: 'Készítők és források',
     keys: 'Billentyűzet',
   },
 
@@ -99,7 +102,7 @@ const about: typeof en = {
       },
       radar: {
         term: 'Radar',
-        text: 'A Sentinel-1 radarjának nem kell napfény. Mikrohullámokat bocsát ki, és a visszhangjukat rögzíti, így átlát a felhőn, és éjjel is lát; a nyomvonalától oldalra néz. A felvételei is nyilvánosak, ezért megmutatjuk őket, szürkében: ami világos, az egyenetlen talaj és épület, ami sötét, az nyugodt víz.',
+        text: 'A Sentinel-1 radarjának nem kell napfény. Mikrohullámokat bocsát ki, és a visszhangjukat rögzíti, így átlát a felhőn, és éjjel is lát; a nyomvonalától oldalra néz. A felvételei is nyilvánosak, ezért megmutatjuk őket, szürkében: ami világos, az egyenetlen talaj és épület; ami sötét, az nyugodt víz.',
       },
       weather: {
         term: 'Időjárási műholdak',
@@ -107,7 +110,7 @@ const about: typeof en = {
       },
     },
     archives:
-      'Ezután átnézzük a képarchívumokat (Microsoft Planetary Computer, Element 84 és NASA), és minden felvételt párosítunk azzal az áthaladással, amelyik készítette. Minden felvétel, amit látsz, valódi: a pontod köré vágtuk.',
+      'Ezután átnézzük a képarchívumokat (Microsoft Planetary Computer, Element 84 és NASA), és minden felvételt párosítunk azzal az áthaladással, amelyiken készült. Minden felvétel, amit látsz, valódi: a pontod köré vágtuk.',
     photoFacts: {
       touchUps: {
         term: 'Utómunka',
@@ -115,7 +118,7 @@ const about: typeof en = {
       },
       whichWayUp: {
         term: 'Merre van fönt',
-        text: 'A Sentinel-2 és a Landsat fotói megtartják az archívum saját térképi rácsát a helyedhez, így észak néhány fokkal eltérhet a függőlegestől. Ha megnyitsz egy fotót, az É betűs nyíl pontosan megmutatja, merre van.',
+        text: 'A Sentinel-2 és a Landsat fotói megtartják azt a térképi rácsot, amelyet az archívum a helyedhez használ, így észak néhány fokkal eltérhet a függőlegestől. Ha megnyitsz egy fotót, az É betűs nyíl pontosan megmutatja, merre van.',
       },
     },
   },
@@ -134,11 +137,11 @@ const about: typeof en = {
     },
     secret: {
       term: 'Titkos műholdak',
-      text: 'A Föld körül keringő legjobb kamerák némelyike hadseregeké. Ezek itt nem jelennek meg.',
+      text: 'A Föld körül keringő legjobb kamerák közül néhány hadseregeké. Ezek itt nem jelennek meg.',
     },
     clouds: {
       term: 'Felhők',
-      text: 'Sok fotón csak felhő látszik. Ha az archívum megadja, hol van felhő, megnézzük azt a képpontot, amelyik épp a pontod fölött van, és megmondjuk.',
+      text: 'Sok fotón csak felhő látszik. Ha az archívum megadja, hol van felhő, megnézzük azt a képpontot, amelyik épp a pontod fölött van, és szólunk.',
     },
     delays: { term: 'Késések', text: 'A fotók akár egy-két napot is késhetnek.' },
   },
@@ -151,7 +154,7 @@ const about: typeof en = {
     },
     others: {
       term: 'Ki más látja',
-      text: 'A legtöbb helynév az oldalba épített listából jön. A többi keresés az Open-Meteo, a Photon vagy a Nominatim szolgáltatáshoz megy. A felvételek közvetlenül az archívumokból töltődnek be. A tárhelyszolgáltatónk sütik nélkül számolja az oldalmegtekintéseket és méri a sebességet, és beállíthat egyetlen biztonsági sütit, hogy megkülönböztesse az embereket a botoktól. Ezt mi soha nem olvassuk ki.',
+      text: 'A legtöbb helynév az oldalba épített listából jön. A többi keresés az Open-Meteo, a Photon vagy a Nominatim szolgáltatáshoz megy. A felvételek közvetlenül az archívumokból töltődnek be. A tárhelyszolgáltatónk sütik nélkül számolja az oldalmegtekintéseket és méri a sebességet, és elhelyezhet egyetlen biztonsági sütit, hogy megkülönböztesse az embereket a botoktól. Ezt mi soha nem olvassuk ki.',
     },
     links: {
       term: 'Megosztási linkek',
