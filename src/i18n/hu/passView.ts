@@ -10,16 +10,20 @@
  *    colon, or before our own noun (*a Sentinel-1A archívumában*: the possessed noun carries the case, and the
  *    satellite's article comes from `az()`). The place is never inserted: the notes say *ez a pont*, *a pontod*, *itt*.
  *    "All 31" needs an article before the number (*Mind a 31, Mind az 5*): `az()` reads a number's first sound too.
- *  - Buttons are action nouns (§1.3): *…mutatása*, *Kép letöltése* (the guide's own), *Felvétel nagyítása*. The row
- *    thumbnail and the photos section also hold radar images and mosaics, so they say *felvétel*, never *fotó* (§4.1).
+ *  - Buttons are action nouns (§1.3): *…mutatása*, *Kép letöltése* (the guide's own), *Felvétel megnyitása nagyban*
+ *    (the gallery's and About's words for the same press: *Nagyítás* is the viewer's zoom). The row thumbnail and the
+ *    photos section also hold radar images and mosaics, so they say *felvétel*, never *fotó* (§4.1).
+ *  - Thin cirrus is *fátyolfelhő*, the weather forecast's everyday word and the gallery chip's: *vékony fátyolfelhő*
+ *    in the sentence, *Fátyol* as the strip's value under a label that already says *felhő*.
  *  - Readout labels are short nouns in sentence case, uppercased by CSS. The guide's words where it has them:
  *    *Magasság, Eleváció, Nézési szög, Képpont, Felhő a ponton, Rálátás, Pásztázási sáv, Felülnézet,
  *    Visszajátszás*. Where it is silent: a geostationary image's band is *Csatorna* (*sáv* is the swath), the sun's
  *    height *Napállás* in the strip and *Napmagasság* in the grid (a bare *Nap* also reads "day"), ascending and
- *    descending are *észak felé* / *dél felé* (*felszálló / leszálló* read as taking off and landing).
+ *    descending are *északnak* / *délnek* (*felszálló / leszálló* read as taking off and landing).
  *  - Off-nadir is *nézési szög* in the rows too, the strip's and the card's label, so one angle has one name.
- *  - "Clouded" is *Beborult*, the glossary's word, on the tag and in the spoken row; cloud at the place alone is the
- *    card chip's *Felhő a pont fölött*.
+ *  - "Clouded" with its percentage is *Felhős · 81%* on the tag, as in the gallery and the viewer (the tag starts at
+ *    70 %); "clouded over" in the spoken row is the glossary's *beborult*; cloud at the place alone is the card chip's
+ *    *Felhő a pont fölött*.
  *  - Footnotes that explain the plan view end on one fixed sentence (PLAN). "Private" is said with the glossary's
  *    words (*nem teszi közzé*, *nem nyilvános*), never *titkos* or *kém-*.
  *  - Numbers come from fmt('hu') (*5,3°*, *25%*); a number is tied to its noun or unit with a no-break space.
@@ -47,8 +51,10 @@ const passView: typeof en = {
   // *itt* opens as the topic, so the place needs no name and no case.
   empty:
     'Ebben az időszakban itt egyetlen általunk követett műhold sem haladt át. Ez ritka; a fenti megjegyzések jelzik, ha valamelyik adatforrás nem volt elérhető.',
-  // After *Figyelte · * on one line that does not wrap: adjectives of the unsaid *felvétel*, near the English's length.
-  imagedOrder: 'legközelebbi, majd legújabb',
+  // After *Figyelte · * on one line that does not wrap: adjectives of the unsaid *felvétel*, in their order. 22
+  // characters: beside *40 áthaladás* the laptop's panel leaves 193 px (25 mono capitals with the dot), and
+  // *legközelebbi, majd legújabb* (27) was cut with an ellipsis there, where the English fits.
+  imagedOrder: 'legközelebbi, legújabb',
   count: (n: number, _verdict: Verdict) => passCount(n),
   countStack: (n: number, _verdict: Verdict): NumPart => num(f.int(n), PASS),
   sats: (n: number) => `${f.int(n)}\u00a0műhold`,
@@ -61,7 +67,7 @@ const passView: typeof en = {
   tag: {
     mosaic: 'Mozaik',
     radar: 'Radar',
-    cloudedPct: (pct: number) => `Beborult · ${f.pct(pct)}`,
+    cloudedPct: (pct: number) => `Felhős · ${f.pct(pct)}`,
     cloudedAtSpot: 'Felhő a pont fölött',
   },
   // *Sentinel-2C, figyelte, november 6., péntek, 16:14 EST, 41 órával ezelőtt, felhőzet 25 százalék* (§3.6): the day
@@ -81,9 +87,12 @@ const passView: typeof en = {
   offNadir: (deg: number) => `nézési szög ${f.dec(deg, 1)}°`,
   offNadirShort: (deg: number) => `${f.dec(deg, 1)}°`,
   distanceKm: (km: number) => `${f.int(km)}\u00a0km`,
+  // *felhő*, the short word, though the strip's label for the same number is *Felhőzet*: on the laptop the row's
+  // second line (*nézési szög 8,9° · 125 km · felhő 81%*) ends 28 px short of the thumbnail, and three more capitals
+  // would run into it at 100%.
   cloudPct: (pct: number) => `felhő ${f.pct(pct)}`,
-  expandLabel: (sat: string, day: string, time: string) => `Felvétel nagyítása: ${sat}, ${day}, ${time}`,
-  expandTitle: 'Felvétel nagyítása',
+  expandLabel: (sat: string, day: string, time: string) => `Felvétel megnyitása nagyban: ${sat}, ${day}, ${time}`,
+  expandTitle: 'Felvétel megnyitása nagyban',
   satLabel: (o: { sat: string; operator?: string; passes: number; verdict: Verdict; day: string; time: string }) =>
     `${o.sat}${o.operator ? `, ${o.operator}` : ''}, ${passCount(o.passes)}, a legutóbbi: ${o.day}, ${o.time}`,
   // Labels with a colon: a bare *Legközelebb nézési szög 5,3°* does not parse, and *legközelebb* alone also means
@@ -129,8 +138,9 @@ const passView: typeof en = {
   spot: {
     checking: 'A pontodra eső képpont leolvasása…',
     clear: 'Nincs felhő a pontod fölött.',
-    // The scene's own classification flags it: *a felvétel … jelez*. Cirrus veils a picture: *fátyolos*.
-    cirrus: 'A felvétel vékony cirruszt jelez a pontod fölött; ez fátyolossá teheti a képet.',
+    // The scene's own classification flags it: *a felvétel … jelez*. *fátyolfelhő*, the gallery chip's word. What a
+    // veil does to a picture is said with another word (*fakóbb*: paler, less contrast), not *fátyolos* again.
+    cirrus: 'A felvétel vékony fátyolfelhőt jelez a pontod fölött; ettől a kép fakóbb lehet.',
     cloud: 'Felhő a pontod fölött.',
     shadow: 'A pontod felhőárnyékban volt.',
   },
@@ -150,8 +160,11 @@ const passView: typeof en = {
     cloudAtSpot: 'Felhő a ponton',
   },
   band: { infrared: 'Infravörös', visible: 'Látható', colour: 'Színes' },
-  // Answers to the label *Felhő a ponton*: none, cirrus, yes, shadow. *Tiszta* would read "clean" (§9.1).
-  spotValue: { clear: 'Nincs', cirrus: 'Cirrusz', cloud: 'Van', shadow: 'Árnyék' },
+  // Answers to the label *Felhő a ponton*: none, a veil, yes, shadow. *Tiszta* would read "clean" (§9.1). Thin cirrus
+  // is *Fátyol*, the gallery chip's *Fátyolfelhő* under a label that already says *felhő*: at 21 px the strip's last
+  // cell holds six letters (70 px on a 360 px phone), so the whole word (11) cannot stand there, and *Cirrusz* (7) ran
+  // 8 px past the panel's text edge.
+  spotValue: { clear: 'Nincs', cirrus: 'Fátyol', cloud: 'Van', shadow: 'Árnyék' },
   unit: {
     km: 'km',
     m: 'm',
@@ -167,10 +180,14 @@ const passView: typeof en = {
 
   // ── 01 / Geometry ───────────────────────────────────────────────────────────────────────
   geo: {
-    closestUtc: 'Legközelebb · UTC',
-    closestLocal: 'Legközelebb · helyi idő',
+    // The middle dot keeps to the word before it: a label too long for its column (this one is, at every width)
+    // breaks after the dot, never with the dot leading the second line.
+    closestUtc: 'Legközelebb\u00a0· UTC',
+    closestLocal: 'Legközelebb\u00a0· helyi idő',
     groundDistance: 'Felszíni távolság',
-    elevationFromYou: 'A horizontod fölött',
+    // The pass sentence's own words (*58°-kal a horizontod fölött*), without the article: 17 capitals fit the grid's
+    // column on a 360 px phone (18), and with *A* the label took two lines.
+    elevationFromYou: 'Horizontod fölött',
     groundSpeed: 'Felszíni sebesség',
     heading: 'Haladási irány',
     sunElevation: 'Napmagasság',
@@ -181,13 +198,14 @@ const passView: typeof en = {
     window: 'Időablak',
     noradPass: 'NORAD · áthaladás',
     // *Pásztázás* for the scan and its line alike: one word across the six scan readouts.
-    scanUtc: 'Pásztázás itt · UTC',
-    scanLocal: 'Pásztázás itt · helyi idő',
-    // The longitude is the value under it.
-    aboveEquator: 'Az Egyenlítő fölött',
+    scanUtc: 'Pásztázás itt\u00a0· UTC',
+    scanLocal: 'Pásztázás itt\u00a0· helyi idő',
+    // The longitude is the value under it. No article, as *Horizontod fölött*: 16 capitals, one line on a phone.
+    aboveEquator: 'Egyenlítő fölött',
     inYourSky: 'Az egeden',
     scanDirection: 'Pásztázás iránya',
-    lineSpeed: 'Pásztázás sebessége itt',
+    // Two lines in every column; *itt* stays with the word before it, never alone on the second.
+    lineSpeed: 'Pásztázás sebessége\u00a0itt',
     coverage: 'Lefedettség',
     thisScan: 'Ez a pásztázás',
     noradScan: 'NORAD · pásztázás',
@@ -200,7 +218,9 @@ const passView: typeof en = {
   everyMin: (n: number) => everyMin(n),
   // *32,5° magasan · DDNy*: how high it stands, then where.
   upCompass: (compass: string) => `magasan · ${compass}`,
-  // Northbound or southbound, in plain words: *DDNy · dél felé*.
-  heading: (compass: string, ascending: boolean) => `${compass} · ${ascending ? 'észak felé' : 'dél felé'}`,
+  // Northbound or southbound, in plain words, each one word (*északnak tart, délnek tart*): *DDNy · délnek*, the
+  // unit of every daytime Sentinel-2 and Landsat pass, is one line from 390 px, and on a 360 px phone the word goes
+  // down whole. *dél felé* broke between its two words there, and filled the line to the last pixel at 390.
+  heading: (compass: string, ascending: boolean) => `${compass} · ${ascending ? 'északnak' : 'délnek'}`,
 }
 export default passView

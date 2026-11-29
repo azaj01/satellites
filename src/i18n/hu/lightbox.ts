@@ -6,7 +6,7 @@
  * gallery does, and the words a photo carries everywhere come from the gallery namespace («Legközelebbről»,
  * «Beborult», «Fátyolfelhő»). The viewer itself is a «képnézegető», the word Hungarian systems use («kép» in
  * compounds, §0). The time-lapse is «Évről évre», the feature's name, and its button's accessible name the guide's
- * «Ez a hely évről évre» (§3.7). Buttons are action nouns («Nagyítás», «Kicsinyítés», «Megosztás», §1.3); zoom owns
+ * «Évről évre: ez a hely az évek során» (the feature's name, then the line under it, §3.7). Buttons are action nouns («Nagyítás», «Kicsinyítés», «Megosztás», §1.3); zoom owns
  * «Nagyítás», which is why the gallery's expand says «nagyban». Replay is «Lejátszás», the gallery button's short
  * form, because the stacked Replay and Share column takes its width from the metadata beside it; the accessible name
  * keeps the glossary's «visszajátszása». A position is an ordinal written with its full stop, which takes no ending:
@@ -25,7 +25,7 @@ const lightbox: typeof en = {
   spokenPosition: (k: number, n: number, lead?: 'closest' | 'clouded') =>
     `${f.int(k)}. felvétel, összesen ${f.int(n)}${lead === 'closest' ? ', legközelebbről' : lead === 'clouded' ? ', beborult' : ''}`,
   spokenLastClear: 'Az utolsó felhőtlen felvétel, még a hét előttről',
-  timelapseLabel: 'Ez a hely évről évre',
+  timelapseLabel: 'Évről évre: ez a hely az évek során',
   timelapse: 'Évről évre',
   zoomOut: 'Kicsinyítés',
   zoomOutTitle: 'Kicsinyítés (−)',

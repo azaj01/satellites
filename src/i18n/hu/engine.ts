@@ -7,8 +7,9 @@
  *    to a line. A step in progress is a verbal noun (*betöltése, Pályaszámítás, átnézése, párosítása, ellenőrzése*),
  *    the words the results' own rows use for the same steps (*Pályakatalógus*, *Pályaszámítás · 7 nap*, *Archívumok
  *    átnézve*, *Felvételek párosítva*). A noun after a numeral is singular (§5.3), so a count needs no plural table:
- *    *16 912 objektum, 403 pálya, 7 nap*. NASA's weather mosaics are *NASA-mozaikok* there: with "időjárási" the row
- *    and its counter ran to 45 characters.
+ *    *16 912 objektum, 403 pálya, 7 nap*. NASA's weather mosaics are *napi mozaikok*, the product's own name for
+ *    these pictures (the results header says the same line while they are checked): with *időjárási* the row and its
+ *    counter ran to 45 characters, and *NASA-mozaik* would be a second name for one thing.
  *  - The footnotes say what failed and what that means, in plain past and present, with "we" only in the verb ending
  *    (*mutatjuk, számoltuk*). A service or an archive is the subject where it can be; where a case is needed the name
  *    takes a classifier that carries it (*a NASA GIBS szolgáltatásból*, *az Earth Search archívum*), so no name is
@@ -29,7 +30,7 @@ const count = (n: number, noun: string) => `${f.int(n)}\u00a0${noun}`
 
 /** *Az időjárási műholdak 35 felvétele közül 3*: how many of the week's weather pictures are missing (the subject) */
 const ofTotal = (missing: number, total: number) => `az időjárási műholdak ${count(total, 'felvétele')} közül ${f.int(missing)}`
-/** The passes those pictures belong to keep the "likely" verdict: one pass or several */
+/** The passes those pictures belong to keep the *Valószínűleg figyelte* verdict: one pass or several */
 const staysLikely = (missing: number) =>
   f.plural(missing, {
     one: 'ez az áthaladás „Valószínűleg figyelte” besorolást kap.',
@@ -46,9 +47,9 @@ const engine: typeof en = {
     searchingArchives: 'Sentinel-2 + Landsat archívumok átnézése',
     matching: ({ scenes, passes }: { scenes: number; passes: number }) =>
       `${count(scenes, 'felvétel')} párosítása ${count(passes, 'áthaladással')}`,
-    verifyingWeatherStart: 'NASA-mozaikok ellenőrzése',
+    verifyingWeatherStart: 'Napi mozaikok ellenőrzése',
     verifyingWeather: ({ settled, total }: { settled: number; total: number }) =>
-      `NASA-mozaikok ellenőrzése · ${f.int(settled)} / ${f.int(total)}`,
+      `Napi mozaikok ellenőrzése · ${f.int(settled)} / ${f.int(total)}`,
     done: ({ passes, images }: { passes: number; images: number }) => `${count(passes, 'áthaladás')} · ${count(images, 'felvétel')}`,
   },
 

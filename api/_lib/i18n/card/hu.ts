@@ -43,7 +43,7 @@
  *
  * Rejected: «figyelte Waterloot» (a computed accusative), the lead before the place («7 műhold figyelt | Waterloo
  * fölött»: the place after the verb misses the article some places need), a date with *-án/-én*, «megfigyelt»,
- * «nyilvánosságra hoztak» (the heavier idiom, and 484 px in the second line's 466).
+ * the longer idiom for "made public" that the guide rejects (§3.3: heavier, and 484 px in the second line's 466).
  */
 import { fmt } from '../format.js'
 import { dateFormat, formatDate } from '../dates.js'
@@ -130,7 +130,7 @@ const hu: CardMessages = {
   // «Legalább» stands right before the number, so the sentence reads the same with and without it (§3.3). The
   // headline above already says the week, so zero says only what happened. *közzétesz* is also what fits: at 24 px
   // every form is one line of the 466 px column («Legalább 40 felvételt tettek közzé.» 375 px, «Legalább 12 345 …»
-  // 414 px, the zero sentence 388 px), where «Legalább 40 felvételt hoztak nyilvánosságra.» was 484 px.
+  // 414 px, the zero sentence 388 px), where the longer idiom the guide rejects (§3.3) was 484 px.
   photos: (count: number, atLeast: boolean) =>
     count <= 0 ? 'Egyetlen felvételt sem tettek közzé.' : `${atLeast ? 'Legalább ' : ''}${madePublic(count)}`,
   archiveDown: 'A képarchívumok nem válaszoltak, így most nem tudjuk megszámolni a nyilvános felvételeket.',

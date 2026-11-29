@@ -169,12 +169,14 @@ const results: typeof en = {
 
   // ── the footnotes ────────────────────────────────────────────────────────────────────────
   notes: {
-    // The mosaic item says «időjárási mozaik (napi, …)»: after a number, «4 napi» would read "four days' worth". A
-    // tally with no detailed image leads with «Nincs», never «0» (§5.3).
+    // The first item is «részletes fotó»: Sentinel-2 and Landsat, the set the guide calls «fotó» (§0) and the gallery's
+    // filter «Fotók», so the footnote and the tab name one thing; the other items stay «mozaik» and «felvétel». The
+    // mosaic item says «időjárási mozaik (napi, …)»: after a number, «4 napi» would read "four days' worth". A tally
+    // with no detailed photo leads with «Nincs», never «0» (§5.3).
     counted: (o: { detailed: number; mosaics: number; radar: number; geo: number; passes: number; satellites: number }): Rich => {
       const out: Part[] = [
         strong(o.detailed ? f.int(o.detailed) : 'Nincs'),
-        `${o.detailed ? '\u00a0' : ' '}részletes felvétel (Sentinel-2, Landsat, 10–30\u00a0m)`,
+        `${o.detailed ? '\u00a0' : ' '}részletes fotó (Sentinel-2, Landsat, 10–30\u00a0m)`,
       ]
       if (o.mosaics) out.push(' · ', strong(f.int(o.mosaics)), '\u00a0időjárási mozaik (napi, 250–375\u00a0m)')
       if (o.radar) out.push(' · ', strong(f.int(o.radar)), '\u00a0radarfelvétel (Sentinel-1, 20\u00a0m)')
@@ -238,7 +240,8 @@ const results: typeof en = {
   head: {
     windowSpan: (days: number, startMs: number, endMs: number, timeZone: string) =>
       `${dayCount(days)} · ${huTime.dayRange(startMs, endMs, timeZone, localParts(startMs, timeZone), localParts(endMs, timeZone))}`,
-    // As long as the English (25), within windowSpan's width; «napi mozaik» is what the product calls these pictures.
+    // As long as the English (25), within windowSpan's width; «napi mozaik» is what the product calls these pictures,
+    // and the computing readout's row says the same words (engine.progress.verifyingWeather).
     verifying: 'Napi mozaikok ellenőrzése',
     // The three share one box as wide as the longest: «Új keresés» is as long as "New search". «Mégse», never
     // «Megszakítás» or «Törlés» (§1.3).
@@ -369,9 +372,10 @@ const results: typeof en = {
     play: 'Visszajátszás indítása',
     pause: 'Visszajátszás szüneteltetése',
     speed: 'Visszajátszás sebessége',
-    // The pass view's readout label for the same span («Látótávolságon belül», the glossary's "within view"). It is
-    // longer than the English: the legend's group wraps as centred lines where it has to.
-    inView: (duration: string) => `Látótávolságon belül ${duration}`,
+    // «Látótérben», the card's word for "within view" («látóterébe került»): the legend names the band for every kind
+    // of pass, while the geometry grid gives each its own label («A sávban», «Látótávolságon belül», «Időablak»). With
+    // «Látótávolságon belül» (20) the duration fell to a line of its own on a phone, away from its label.
+    inView: (duration: string) => `Látótérben ${duration}`,
     closest: 'Legközelebb',
     spaceKey: 'Szóköz',
     playPause: 'lejátszás / szünet',
@@ -411,10 +415,11 @@ const results: typeof en = {
   pixel: { m: (m: number) => `${m}\u00a0m`, km: (km: number) => `${km}\u00a0km` },
 
   // ── the time-lapse's row ─────────────────────────────────────────────────────────────────
-  // «Évről évre» is the feature's name (§0); the line under it is the guide's own.
+  // «Évről évre» is the feature's name (§0). The row sets the two side by side, so the line beside the name must not
+  // say it again: the guide's «Ez a hely az évek során» (§3.7).
   timelapse: {
     title: 'Évről évre',
-    sub: 'Ez a hely évről évre',
+    sub: 'Ez a hely az évek során',
   },
   colophon: {
     // The brand as a subject takes no suffix (§2.3).

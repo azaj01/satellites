@@ -21,9 +21,10 @@
  *    *percenként*. "At about" is the bare clock and the postposition *körül*.
  *  - **Two verbs for "crossed"**: *haladt át* straight over the spot, *haladt el* when it passed to one side or only
  *    through your sky (§4.1). Height is always *[N] km magasan*.
- *  - **Directions are two closed tables** (§5.5): the bare word before *felé* (where it was heading, and where in your
- *    sky it stood) and the lative (*61 km-re nyugatra*: where it was from the spot). Readout bearings are the
- *    Hungarian abbreviations, *Ny* with its lowercase y (CSS capitals make it NY in a caps row).
+ *  - **Directions are two closed tables** (§5.5): the bare word before *felé* (where it, or a scan line, was heading)
+ *    and the lative (*61 km-re nyugatra*: where it was from the spot; *tőled délnyugatra*: where in your sky it
+ *    stood). Readout bearings are the Hungarian abbreviations, *Ny* with its lowercase y (CSS capitals make it NY in a
+ *    caps row).
  *  - **Who the subject is** (§3.4): after a sentence about the satellite, the next ones drop the subject and stay on
  *    it (*Egyenesen lefelé nézett.*); after one whose subject is the place or *a pontod*, the satellite's part is named
  *    again with a possessive (*A radarja…, Az üzemeltetője…, A felvételei…*).
@@ -41,7 +42,7 @@ import type { Compass8 } from '@/ui/results/lib/copy'
 
 const f = fmt('hu')
 
-/** Before *felé*: where the satellite (or a scan line) was heading, and where in your sky it stood */
+/** Before *felé*: where the satellite (or a scan line) was heading */
 const TOWARD: Record<Compass8, string> = {
   n: 'észak',
   ne: 'északkelet',
@@ -53,7 +54,7 @@ const TOWARD: Record<Compass8, string> = {
   nw: 'északnyugat',
 }
 
-/** Where it was from the spot, the lative after a distance: *a pontodtól 61 km-re nyugatra* */
+/** Where it was from the spot, the lative: *a pontodtól 61 km-re nyugatra*, and in your sky, *tőled délnyugatra* */
 const FROM_SPOT: Record<Compass8, string> = {
   n: 'északra',
   ne: 'északkeletre',

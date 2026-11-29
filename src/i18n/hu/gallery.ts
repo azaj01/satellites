@@ -22,7 +22,7 @@
  *    «Fátyolfelhő» (the everyday word for thin cirrus). The two waiting chips carry their ending on our own noun,
  *    before the countdown («Áthaladásig · T−00:00:41»).
  *  - The filter is «Mind · Fotók · Időjárás · Radar». The detailed segment is Sentinel-2 and Landsat, exactly what
- *    the guide calls «fotó» (§0), and the footnote's «részletes felvétel (Sentinel-2, Landsat, 10–30 m)» names the
+ *    the guide calls «fotó» (§0), and the footnote's «részletes fotó (Sentinel-2, Landsat, 10–30 m)» names the
  *    same set. «Részletes» was measured in the bar: with four segments and the last clear look's counter it pushed
  *    the ‹ › 16 px out of the 382 px dock and 18 px out of the 350 px one; «Fotók» leaves 14 px and 10 px. For the
  *    same reason the past window's counter is «27 a hétről» (the week the headline dates), inside the 12 characters
@@ -98,7 +98,7 @@ const gallery: typeof en = {
     cirrus: 'Fátyolfelhő',
     shadow: 'Felhőárnyék',
     // The whole scene's cover is «felhőzet» (§4.1), a single cloud at the place «felhő».
-    cloudPct: (p: number) => `Felhőzet ${pct(p)}`,
+    cloudPct: (p: number) => `Felhő ${pct(p)}`,
     mosaic: 'Napi mozaik',
   },
   cropKm: (km: number) => `${km >= 100 ? f.int(km) : f.dec(km, 1)}\u00a0km`,

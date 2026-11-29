@@ -6,10 +6,12 @@
  *  - Buttons are action nouns, the Hungarian software convention, with the object first and in the possessive
  *    (*Megosztás, Link másolása, PNG mentése*), never a te imperative (§1.3); a running state is the verbal noun with
  *    «…» (*Link készítése…*), a finished one the participle (*Másolva*). "Try again" on a button is *Újra*.
- *  - Three buttons share a phone's row (about 100 px each), so that row says only what fits: *Másolás* stands under
- *    the field labelled LINK, which names what it copies (the laptop's button says *Link másolása* in full), and
- *    "Post to X" is the compound *X-poszt*, which needs no suffix on the network's name (*Posztolás az X-re* is more
- *    than twice as long).
+ *  - Three buttons share a phone's row (103 px each at 360 px: a label of 11 mono capitals at most, or the row
+ *    breaks in two), so that row says only what fits. *Másolás* stands over the field labelled LINK, which shows what
+ *    was copied (*Link másolása*, 13, is the laptop's button). "Post to X" is *Poszt X-re*: the lative says where the
+ *    post goes, as the English "to" does, and *X* is our own word, read «iksz», so its ending is known. The action
+ *    noun *Posztolás X-en* (14) does not fit the row, and the bare compound *X-poszt* named a thing, not what the
+ *    button does.
  *  - What the sheet makes is a picture of the card, so its buttons say *kép* (*Kép megosztása, Kép másolása*);
  *    *felvétel* is kept for what a satellite took (*A felvétel megosztása* is the geostationary image's title).
  *  - The post opens with a dateline («November 1., vasárnap, helyi idő szerint 11:21.»), a sentence of its own, so
@@ -59,12 +61,12 @@ const share: typeof en = {
   shareImage: 'Kép megosztása',
   preparingImage: 'Kép készítése…',
   share: 'Megosztás',
-  // The phone's row of three: the field above it is labelled LINK.
+  // The phone's row of three: the field under it is labelled LINK and shows what was copied.
   copyLink: 'Másolás',
   copyLinkDesktop: 'Link másolása',
   copied: 'Másolva',
-  // A compound, as the press writes it («X-poszt»): no suffix on the network's name, and 7 characters.
-  postToX: 'X-poszt',
+  // 10 capitals, in the 11 a phone's button holds; also the laptop's wide main button.
+  postToX: 'Poszt X-re',
   copyImage: 'Kép másolása',
   savePng: 'PNG mentése',
   tryAgain: 'Újra',
