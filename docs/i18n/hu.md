@@ -315,7 +315,7 @@ always followed by a word: *[TIME]-kor [az SAT] haladt át …*. The same holds 
 | `pass.mosaic` | `A műhold [SENSOR] képalkotója végigpásztázta ezt a helyet, és a felvétel bekerült a NASA napi valós színű mozaikjába, képpontonként [M] m felbontással.` (*A műhold VIIRS képalkotója*: a bare *A VIIRS képalkotója* reads as the imager of something called VIIRS; the place is *ezt a helyet*: an accusative needs our noun) |
 | `pass.radarImaged` | `A radarja [DEG]°-kal oldalra nézve készített felvételt erről a helyről, képpontonként [M] m felbontással.` / dark: `…, sötétben.` at the end |
 | `pass.likely.crossed` | as `crossed` without the heading clause; with a swath: ` A pontod a [W] km széles pásztázási sávjába esett.` |
-| `likely.archiveFailed` | *Nappal volt, így rögzítenie kellett ezt a pontot. Az archívumban most nem lehetett keresni.* |
+| `likely.archiveFailed` | *Nappal volt, így bizonyára rögzítette ezt a pontot. Az archívumban most nem lehetett keresni.* (*rögzítenie kellett* also reads "was obliged to") |
 | `likely.noScene` | *Ehhez az áthaladáshoz nincs felvétel. A Sentinel-2 csak a szárazföldet és a part menti vizeket rögzíti, és lehet, hogy ezt a pontot nem ütemezte be.* |
 | `likely.notYet` | *Nappal volt, így szinte biztosan rögzítette ezt a pontot. Ennek az áthaladásnak még egyetlen felvételét sem tették közzé; az archívumok egy napot vagy többet is késhetnek.* |
 | `likely.dark` | *Itt sötét volt. Az időjárási képalkotók éjjel is pásztáznak, infravörösben, így a felhőidet látta, nem az utcáidat.* |
@@ -326,7 +326,7 @@ always followed by a word: *[TIME]-kor [az SAT] haladt át …*. The same holds 
 | `could.camera` | `A függőlegestől [DEG]°-kal eltérve figyelhette ezt a helyet. Nem tudhatjuk, megtette-e.` / straight down: `Egyenesen lefelé nézve figyelhette ezt a helyet. Nem tudhatjuk, megtette-e.` |
 | `could.radar` | `A radar átlát a felhőn és a sötétségen. [DEG]°-kal oldalra nézve feltérképezhette ezt a helyet.` (no angle: `Feltérképezhette ezt a helyet.`) + open archive: ` Ebből az áthaladásból nem találtunk róla közzétett felvételt.` / else: ` Nem tudhatjuk, megtette-e.` |
 | `could.insideSwath` | `[PLACE] a [W] km széles pásztázási sávjába esett. Az üzemeltetője nem teszi közzé, hol készített felvételt, így nem tudhatjuk, készített-e.` (the place opens the sentence, bare) |
-| `pass.overhead` | `[TIME]-kor [az SAT] haladt el [ALT] km magasan, [EL]°-kal a horizontod fölött, [DIR] felé.` Near the zenith: `…, [EL]°-kal a horizontod fölött, szinte pontosan a fejed fölött.` |
+| `pass.overhead` | `[TIME]-kor [az SAT] haladt el [ALT] km magasan, tőled [DIR→-ra/-re], [EL]°-kal a horizontod fölött.` (*tőled délnyugatra*: where in the sky it stood; *délnyugat felé* after *haladt el* would read as its heading) Near the zenith: `…magasan, [EL]°-kal a horizontod fölött, szinte pontosan a fejed fölött.` |
 | `pass.darkStation` | *Nálad sötét volt. Ha az állomást még érte a napfény, fényes, egyenletes pontként szelte át az eged.* |
 | `pass.geo.sits` | `[Az SAT] nem halad át. [ALT] km-rel az Egyenlítő fölött áll, a [SEAT] hosszúságon, és [N] percenként végigpásztázza a Föld alatta lévő teljes oldalát.` (no seat: drop `, a [SEAT] hosszúságon`; no cadence: `…és folyamatosan pásztázza…` is NOT said: write `…, és végigpásztázza a Föld alatta lévő teljes oldalát.`) |
 | `pass.geo.reached` | `Ennek a pásztázásnak a vonala [TIME] körül ért [PLACE] fölé, [DIR] felé haladva.` |
@@ -459,7 +459,9 @@ Source of truth: `src/i18n/hu/verdicts.ts`; the card mirrors it.
   felvételek?*). No sentence promises more than the English.
 - **Curated places and satellite blurbs** (`places`, `sats`): §4.3 and the English comments. A blurb is one or two
   plain sentences; the satellite's name opens it bare or with its article from the table's own text (blurbs are
-  written per satellite, so the translator writes *A* or *Az* by hand there).
+  written per satellite, so the translator writes *A* or *Az* by hand there). A sensor is named as the satellite's
+  part, as in the pass paragraph: *A műhold VIIRS képalkotója*, *az AVHRR nevű képalkotója*, never a bare *A VIIRS
+  képalkotója*.
 
 ---
 
