@@ -5,7 +5,7 @@
  * Why these names: each is the guide's list where it gives one, otherwise the name Hungarian atlases, Wikipedia and
  * news use («Gízai piramisok», «Vezúv», «Kilimandzsáró», «Angkorvat», «Világ-szigetek», «Alsó-Manhattan», «Gibraltár»,
  * «Barringer-kráter»), and the place's own name where Hungarian has none or has no settled one («Central Park», «Palm
- * Jumeirah», «Las Vegas Strip», «Hardy Reef», «Golden Gate», «Mount St. Helens», «Crater Lake»; «Wadi Rum», which
+ * Jumeirah», «Las Vegas Strip», «Hardy Reef», «Golden Gate», «Mount St. Helens»; «Wadi Rum», which
  * Hungarian writes three ways: «Rum vádi», «Vádi Rum» and this). Spelling follows AkH.: a common noun joins a proper
  * name with a hyphen («Niagara-vízesés», «Hoover-gát», «Mead-tó», «Glen Canyon-gát», «Huangpu-folyó»), a noun that
  * only explains the name stands apart («Washington állam», «Kilimandzsáró régió»), and a foreign name of several
@@ -76,7 +76,7 @@ const places: typeof en = {
   santorini: { label: 'Szantorini', sublabel: 'Kükládok, Görögország' },
   teide: { label: 'Teide', sublabel: 'Tenerife, Spanyolország' },
   kilauea: { label: 'Kilauea', sublabel: 'Hawaii, USA' },
-  craterLake: { label: 'Crater Lake', sublabel: 'Oregon, USA' },
+  craterLake: { label: 'Crater-tó', sublabel: 'Oregon, USA' },
   glenCanyonDam: { label: 'Glen Canyon-gát', sublabel: 'Page, Arizona, USA' },
   gardenCity: { label: 'Garden City kerek szántóföldjei', sublabel: 'Kansas, USA' },
   almeria: { label: 'Almeríai üvegházak', sublabel: 'Andalúzia, Spanyolország' },

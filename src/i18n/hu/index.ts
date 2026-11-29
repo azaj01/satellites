@@ -12,7 +12,9 @@
  * Two things live outside this folder, beside the server's copy, because the server prints the same words and cannot
  * import the app's catalogs: the card (api/_lib/i18n/card/hu.ts, the very module the server reads, listed here as
  * `card`) and the article a Hungarian sentence puts before a satellite's name (api/_lib/i18n/card/huNames.ts: *a
- * Sentinel-2C*, *az ISS*), which the namespaces here and the card both call. The style guide behind every word is docs/i18n/hu.md.
+ * Sentinel-2C*, *az ISS*), which the namespaces here and the card both call. The place names are a chunk of their own
+ * (./exonyms.ts): `ready` is what a switch to Hungarian waits for besides this bundle. The style guide behind every
+ * word is docs/i18n/hu.md.
  */
 import type { Bundle } from '../runtime'
 import switcher from './switcher'
@@ -35,6 +37,7 @@ import results from './results'
 import verdicts from './verdicts'
 import pass from './pass'
 import engine from './engine'
+import exonyms from './exonyms'
 import card from '../../../api/_lib/i18n/card/hu'
 
 export default {
@@ -58,5 +61,8 @@ export default {
   verdicts,
   pass,
   engine,
+  exonyms,
   card,
 } satisfies Bundle
+/** Before a switch to this language shows it: its place names (./exonyms.ts, a chunk of its own). */
+export const ready = (): Promise<void> => exonyms.load?.() ?? Promise.resolve()

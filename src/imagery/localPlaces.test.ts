@@ -182,7 +182,7 @@ describe('countryName', () => {
     expect(countryName('HK')).toBe('Hong Kong SAR China')
   })
 
-  it('shows Hong Kong and Macao by their short names everywhere, Palestine in Arabic and Indonesian, the US in German, and no other', () => {
+  it('shows Hong Kong and Macao by their short names everywhere, Palestine in Arabic and Indonesian, the US in German and Hungarian, and no other', () => {
     expect(shownCountryName('hk', 'en')).toBe('Hong Kong')
     expect(shownCountryName('MO', 'en')).toBe('Macao')
     expect(shownCountryName('HK', 'fr')).toBe('Hong Kong')
@@ -195,6 +195,8 @@ describe('countryName', () => {
     expect(shownCountryName('PS', 'de')).toBe('Palästinensische Autonomiegebiete')
     expect(shownCountryName('US', 'en')).toBe('United States')
     expect(shownCountryName('US', 'de')).toBe('USA') // de.md §6.7
+    expect(shownCountryName('US', 'hu')).toBe('USA') // hu.md §8.3
+    expect(shownCountryName('GB', 'hu')).toBe('Egyesült Királyság')
     expect(shownCountryName('US', 'ru')).toBe('Соединенные Штаты')
     expect(shownCountryName('GB', 'de')).toBe('Vereinigtes Königreich')
   })

@@ -1,11 +1,11 @@
 /**
  * Place names as the visitor reads them: München for a German, Monaco di Baviera for an Italian, Київ for a Ukrainian,
- * Москва for a Russian, Hà Nội for a Vietnamese, تهران for a Persian reader, 동해 for a Korean, where the place data says
- * Munich, Kyiv, Moscow or Sea of Japan. Display only (geocode.ts displayLabel and displaySublabel,
- * ui/results/placeName.ts): a Place keeps its English label and sublabel, which the usage stats, record_lookup, links
- * and shares carry, so one town is one row in every language. And search: a query typed the way the visitor's language
- * writes a place (Москва, Ha Noi, Mailand) finds that place in the offline list (./exonymSearch.ts, read by geocode.ts
- * searchPlaces through exonymAlternates).
+ * Москва for a Russian, Hà Nội for a Vietnamese, تهران for a Persian reader, Bécs for a Hungarian, 동해 for a Korean,
+ * where the place data says Munich, Kyiv, Moscow, Vienna or Sea of Japan. Display only (geocode.ts displayLabel and
+ * displaySublabel, ui/results/placeName.ts): a Place keeps its English label and sublabel, which the usage stats,
+ * record_lookup, links and shares carry, so one town is one row in every language. And search: a query typed the way
+ * the visitor's language writes a place (Москва, Ha Noi, Mailand) finds that place in the offline list
+ * (./exonymSearch.ts, read by geocode.ts searchPlaces through exonymAlternates).
  *
  * The names come from the active language's 'exonyms' namespace (src/i18n/en/exonyms.ts gives its format), so each
  * language's table ships with that language only; English has none, and an English page shows every name as it came and

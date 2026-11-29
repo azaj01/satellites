@@ -184,11 +184,11 @@ export function countryCodeOf(english: string): string | undefined {
  * The countries read by CLDR's short name on screen (owner, 2026-11-19): Hong Kong and Macao in every language, English
  * included (the long names are officialese in a where line: "Hong Kong SAR China", "R.A.S. chinoise de Hong Kong"), and
  * Palestine in Arabic and Indonesian (فلسطين, Palestina, for الأراضي الفلسطينية and Wilayah Palestina; the other
- * languages keep the long name), and the United States in German (USA, docs/i18n/de.md §6.7: Vereinigte Staaten is
- * stiff in a where line).
+ * languages keep the long name), and the United States in German and Hungarian (USA, docs/i18n/de.md §6.7 and hu.md
+ * §8.3: Vereinigte Staaten and Egyesült Államok are stiff in a where line).
  * Never the short style wholesale: it turns the US and the UK into "US" and "UK".
  */
-const SHORT_NAMES: Record<string, true | readonly Locale[]> = { HK: true, MO: true, PS: ['ar', 'id'], US: ['de'] }
+const SHORT_NAMES: Record<string, true | readonly Locale[]> = { HK: true, MO: true, PS: ['ar', 'id'], US: ['de', 'hu'] }
 /**
  * Names a language's guide fixes whatever the browser says: CLDR's German long name for the Palestinian territories
  * became Palästina in Chromium (157), which de.md §6.7 rejects as politically loaded.
