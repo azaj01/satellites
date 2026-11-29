@@ -1,6 +1,6 @@
 /**
- * Generate the place-name display tables: src/i18n/<de|it|uk|ru|vi|fa|hi>/exonyms.gen.ts, the names those languages
- * give the places the data names in English (München, Mosca, Київ, Москва, Hà Nội, تهران, नई दिल्ली), read by
+ * Generate the place-name display tables: src/i18n/<de|it|uk|ru|vi|fa>/exonyms.gen.ts, the names those languages
+ * give the places the data names in English (München, Mosca, Київ, Москва, Hà Nội, تهران), read by
  * src/imagery/exonyms.ts. Which names, and why, is scripts/exonyms.ts; this script only reads GeoNames and writes the
  * tables. It never touches the offline place list (public/places, scripts/build-places.ts): each rebuild of that adds
  * ~10 MB to git history, while a table is a few kB.
@@ -35,7 +35,6 @@ import ukPlaces from '../src/i18n/uk/places'
 import ruPlaces from '../src/i18n/ru/places'
 import viPlaces from '../src/i18n/vi/places'
 import faPlaces from '../src/i18n/fa/places'
-import hiPlaces from '../src/i18n/hi/places'
 import { placeKey } from '../src/imagery/placeKey'
 import {
   addDisplay,
@@ -105,7 +104,6 @@ const CURATED_IN: Record<Lang, Record<string, { label: string }>> = {
   ru: ruPlaces,
   vi: viPlaces,
   fa: faPlaces,
-  hi: hiPlaces,
 }
 /** The offline list's landmark rows (`CC|key`): a curated place that is a city has none (the town's row is it). */
 const LANDMARK_ROWS = new Set(
@@ -351,7 +349,7 @@ async function main() {
     const spellings = (id: string, name: string) => englishOf(id, name, rules.latin)
 
     // Towns: the large ones everywhere and every capital, more in the neighbours the rules list, more at home, and
-    // every regional seat at home (Magadan, Gangtok, Batken), and the towns the rules add by name (Rules.include).
+    // every regional seat at home (Magadan, Batken), and the towns the rules add by name (Rules.include).
     const included = new Set(rules.include ?? [])
     const inTable = (t: Town, home: boolean) =>
       included.has(t.id) ||
@@ -392,7 +390,7 @@ async function main() {
       else small.push(t)
     }
     // Regions: every one at home, and abroad those of the countries the rules list, and any the language names by hand
-    // by its code (Crimea in Hindi, whose table names no other region of Ukraine). A Latin region whose English name
+    // by its code (Crimea in Persian, whose table names no other region of Ukraine). A Latin region whose English name
     // says what it is (Krasnodar Krai, Chelyabinsk Oblast, Opole Voivodeship, District of Columbia) is not named by a
     // bare name that is a town's in its country, in English or in the table (Krasnodar), or another region's (Altai);
     // a canton, a state or a city-state keeps its usual bare name (Zürich, Bayern, Berlin).

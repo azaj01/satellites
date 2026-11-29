@@ -11,13 +11,11 @@ import itExonyms from '@/i18n/it/exonyms'
 import ukExonyms from '@/i18n/uk/exonyms'
 import ruExonyms from '@/i18n/ru/exonyms'
 import faExonyms from '@/i18n/fa/exonyms'
-import hiExonyms from '@/i18n/hi/exonyms'
 import deNames from '@/i18n/de/exonyms.gen'
 import itNames from '@/i18n/it/exonyms.gen'
 import ukNames from '@/i18n/uk/exonyms.gen'
 import ruNames from '@/i18n/ru/exonyms.gen'
 import faNames from '@/i18n/fa/exonyms.gen'
-import hiNames from '@/i18n/hi/exonyms.gen'
 import { exonymSearch, typedKey } from './exonymSearch'
 import type { Place } from '@/types'
 import { displayLabel, displaySublabel, reversePlace, searchPlaces } from './geocode'
@@ -50,7 +48,7 @@ function serveFiles() {
 }
 
 /** Each language's own countries, as its namespace gives them (a name at home leads the same name abroad). */
-const HOME = { de: deExonyms, it: itExonyms, uk: ukExonyms, ru: ruExonyms, vi: viExonyms, fa: faExonyms, hi: hiExonyms }
+const HOME = { de: deExonyms, it: itExonyms, uk: ukExonyms, ru: ruExonyms, vi: viExonyms, fa: faExonyms }
 
 const as = async (locale: keyof typeof HOME, names?: string) => {
   const { home, umlauts } = HOME[locale]
@@ -67,20 +65,13 @@ describe('typedKey', () => {
     expect(typedKey('كرج')).toBe(typedKey('کرج')) // Arabic kaf, Persian kaf
     expect(typedKey('يزد')).toBe(typedKey('یزد'))
     expect(typedKey('می\u200cشود')).toBe(typedKey('میشود')) // the zero-width non-joiner
-    expect(typedKey('ग़ाज़ियाबाद')).toBe(typedKey('गाजियाबाद')) // the nukta
-    expect(typedKey('मुंबई')).not.toBe(typedKey('मंबई')) // vowel signs kept
-    // As keyboards type them: Persian without its madda or hamza, Ukrainian on a Russian layout or with a Latin i,
-    // Hindi with a half nasal or chandrabindu for the anusvara, and ॉ for ा.
+    // As keyboards type them: Persian without its madda or hamza, Ukrainian on a Russian layout or with a Latin i.
     expect(typedKey('اسلام اباد')).toBe(typedKey('اسلام آباد'))
     expect(typedKey('اذربایجان')).toBe(typedKey('آذربایجان'))
     expect(typedKey('قایم شهر')).toBe(typedKey('قائم شهر'))
     expect(typedKey('харкив')).toBe(typedKey('Харків'))
     expect(typedKey('Кривий Рiг')).toBe(typedKey('Кривий Ріг'))
     expect(typedKey('Белгород')).toBe(typedKey('Бєлгород'))
-    expect(typedKey('मुम्बई')).toBe(typedKey('मुंबई'))
-    expect(typedKey('चण्डीगढ़')).toBe(typedKey('चंडीगढ़'))
-    expect(typedKey('रांची')).toBe(typedKey('राँची'))
-    expect(typedKey('मास्को')).toBe(typedKey('मॉस्को'))
     expect(typedKey('Hanoi')).toBe('hanoi') // Latin stays Latin
   })
 })
@@ -183,7 +174,7 @@ describe('searching in the visitor’s own names (real data)', () => {
     expect(files.network().length).toBeGreaterThan(0)
   })
 
-  it('in Ukrainian, Persian and Hindi too, with the place shown in that language', async () => {
+  it('in Ukrainian and Persian too, with the place shown in that language', async () => {
     serveFiles()
     await as('uk', ukNames)
     expect(displayLabel((await searchPlaces('Харків'))[0])).toBe('Харків')
@@ -192,10 +183,6 @@ describe('searching in the visitor’s own names (real data)', () => {
     expect(tehran).toMatchObject({ label: 'Tehran', countryCode: 'ir' })
     expect(displayLabel(tehran)).toBe('تهران')
     expect((await searchPlaces('كرج'))[0]).toMatchObject({ label: 'Karaj' }) // typed with the Arabic kaf
-    await as('hi', hiNames)
-    const delhi = (await searchPlaces('नई दिल्ली'))[0]
-    expect(delhi).toMatchObject({ label: 'New Delhi', countryCode: 'in' })
-    expect(displayLabel(delhi)).toBe('नई दिल्ली')
   })
 
   it('reads a Latin query’s own files while the names download, and shows nothing before they are in', async () => {
@@ -294,9 +281,6 @@ describe('searching in the visitor’s own names (real data)', () => {
     await as('fa', faNames)
     expect(displayLabel(await first('اسلام اباد'))).toBe('اسلام\u200cآباد') // typed without its madda
     expect(await first('قدس')).toMatchObject({ label: 'Jerusalem' }) // not Shahr-e Qods, شهر قدس
-    await as('hi', hiNames)
-    expect(await first('मुम्बई')).toMatchObject({ label: 'Mumbai' })
-    expect(displayLabel(await first('बर्न'))).toBe('बर्न')
     expect(files.network()).toEqual([])
   })
 
@@ -329,8 +313,6 @@ describe('searching in the visitor’s own names (real data)', () => {
     expect(paracels.slice(0, 4).some((p) => p.lat === 16.5 && p.lon === 112)).toBe(true)
     await as('fa', faNames)
     for (const [q, name] of [['غزه', 'غزه'], ['تخت جمشید', 'تخت جمشید'], ['آلماتی', 'آلماتی'], ['کیش', 'کیش']]) expect([q, await shown(q)]).toEqual([q, name])
-    await as('hi', hiNames)
-    for (const [q, name] of [['टेक्सास', 'टेक्सास'], ['वुहान', 'वुहान'], ['लेह', 'लेह'], ['एफ़िल टॉवर', 'एफ़िल टॉवर']]) expect([q, await shown(q)]).toEqual([q, name])
     expect(files.network()).toEqual([])
   })
 
@@ -438,7 +420,6 @@ describe('searching in the visitor’s own names (real data)', () => {
       ['ru', ruNames, ['Палестина', 'Палестинские территории']],
       ['uk', ukNames, ['Палестина']],
       ['fa', faNames, ['فلسطین']],
-      ['hi', hiNames, ['फ़िलिस्तीन', 'फिलिस्तीन']],
       ['it', itNames, ['Palestina']],
       ['de', deNames, ['Palästina', 'Palästinensische Autonomiegebiete']],
     ]

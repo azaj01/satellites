@@ -1,13 +1,13 @@
 /**
  * How scripts/build-exonyms.ts chooses the names in the generated display tables (src/i18n/<locale>/exonyms.gen.ts,
- * read by src/imagery/exonyms.ts): the name a German, Italian, Ukrainian, Russian, Vietnamese, Persian or Hindi map
- * gives a place that the data (GeoNames, and the geocoders asked in English) names in English: München, Mosca, Київ,
- * Москва, Hà Nội, تهران, नई दिल्ली.
+ * read by src/imagery/exonyms.ts): the name a German, Italian, Ukrainian, Russian, Vietnamese or Persian map gives a
+ * place that the data (GeoNames, and the geocoders asked in English) names in English: München, Mosca, Київ, Москва,
+ * Hà Nội, تهران.
  *
  * Why these rules:
  *  - Every name ships in its language's table, a chunk of its own, and must earn its bytes (owner rule: costs nothing,
  *    stays fast). A Latin-script language writes only the names that differ from the English (München, not Berlin);
- *    Cyrillic, Persian and Hindi write every name, so their tables cover fewer places (RULES: the large towns
+ *    Cyrillic and Persian write every name, so their tables cover fewer places (RULES: the large towns
  *    everywhere, more at home, every first-level region at home), sized to stay under 20 kB compressed
  *    (src/imagery/exonymTables.test.ts: a table is a chunk of its own, fetched at idle after the landing, never on the
  *    first screen).
@@ -15,7 +15,7 @@
  *    and administrative forms beside the name itself (Ленинград, Питер, Киевом, استان کرمانشاه, Thành phố Nam Định). So
  *    pickName takes the preferred name, else the first plain one, else a short one; never a historic or colloquial one;
  *    only in the language's script; and never a form `penalty` marks while a plain one exists.
- *  - The data is not always right for a reader (Mumbai's first Hindi name is बम्बई, Delhi's Persian one is Old Delhi):
+ *  - The data is not always right for a reader (Delhi's Persian name is Old Delhi's, Kyiv's first German one is Kiew):
  *    OVERRIDES fixes a name by GeoNames id or first-level code, and is the only place a name is written by hand. A
  *    wrong name is fixed there, then the tables are generated again.
  *  - A name is the same place's in every language, so one town is one row in the usage stats: a table only displays,
@@ -36,7 +36,7 @@ export interface AltName {
 }
 
 /** The languages that get a generated table. */
-export const LANGS = ['de', 'it', 'uk', 'ru', 'vi', 'fa', 'hi'] as const
+export const LANGS = ['de', 'it', 'uk', 'ru', 'vi', 'fa'] as const
 export type Lang = (typeof LANGS)[number]
 
 const LATIN_NAME = /^[\p{Script=Latin}\p{M}\p{N}][\p{Script=Latin}\p{M}\p{N} .,'’()/-]*$/u
@@ -46,7 +46,6 @@ const CYRILLIC_NAME = /^[\p{Script=Cyrillic}\p{M}\p{N}][\p{Script=Cyrillic}\p{M}
  * (ں ہ ے ٹ ڈ ڑ: GeoNames gives a few Afghan towns their Urdu or Pashto spelling).
  */
 const PERSIAN_NAME = /^(?![^]*[ںہےۓٹڈڑ])[\p{Script=Arabic}\p{M}][\p{Script=Arabic}\p{M}\u200c ()-]*$/u
-const DEVANAGARI_NAME = /^[\p{Script=Devanagari}\p{M}][\p{Script=Devanagari}\p{M}\u200c\u200d ()-]*$/u
 
 /** How a language's table is built. */
 export interface Rules {
@@ -64,7 +63,7 @@ export interface Rules {
   near?: { countries: readonly string[]; minPop: number }
   /**
    * First-level regions named: every one at home, and abroad the regions of the countries listed (or all), and any
-   * other that OVERRIDES names by its code (Crimea in Hindi)
+   * other that OVERRIDES names by its code (Crimea in Persian)
    */
   regionsAbroad: 'all' | readonly string[]
   /** How many of the best-known seas, oceans, gulfs and straits get their names (countryless) */
@@ -158,10 +157,9 @@ const SCRIPT_ABROAD = (t: TownFacts) =>
  * large, widely known towns abroad (SCRIPT_ABROAD, ~400, and by id the ones the thresholds miss: Милан, کربلا), every
  * region at home and the regions of a few large countries (the US states, the UK's nations), the home countries'
  * towns down to a size that fits (Russia's, Belarus's, Kazakhstan's and Kyrgyzstan's of 100,000+; Ukraine's of
- * 10,000+, as docs/i18n/uk.md §4.3 asks; Iran's, Afghanistan's and Tajikistan's of 50,000+; India's of 100,000+) and
- * every regional seat there, Ukraine's towns of 100,000+ in Russian, the neighbours' large towns, the curated
- * landmarks GeoNames knows and the well-known seas. The native review (2026-11-22) set the regions abroad and the
- * towns added by id.
+ * 10,000+, as docs/i18n/uk.md §4.3 asks; Iran's, Afghanistan's and Tajikistan's of 50,000+) and every regional seat
+ * there, Ukraine's towns of 100,000+ in Russian, the neighbours' large towns, the curated landmarks GeoNames knows and
+ * the well-known seas. The native review (2026-11-22) set the regions abroad and the towns added by id.
  */
 /**
  * Vietnamese: a province's label (Tỉnh Thanh Hóa), a centrally governed city's (Thành phố Hải Phòng, and China's
@@ -274,17 +272,6 @@ export const RULES: Record<Lang, Rules> = {
     // A province named like its capital: استان قم (Iran), ولایت هرات (Afghanistan); bare in a where line.
     regionLabel: ({ shown, cc }) => (cc === 'IR' ? `استان ${shown}` : cc === 'AF' ? `ولایت ${shown}` : undefined),
   },
-  hi: {
-    script: DEVANAGARI_NAME,
-    latin: false,
-    home: ['IN'],
-    abroad: SCRIPT_ABROAD,
-    homeMinPop: 100_000,
-    near: { countries: ['PK', 'NP', 'BD', 'LK'], minPop: 500_000 },
-    regionsAbroad: ['US', 'GB', 'CA', 'AU', 'NP', 'LK', 'PS'],
-    waters: 45,
-    include: ['1166993', '1169825', '1167528', '1282898', '6173331', '2643123'],
-  },
 }
 
 /** Is a place (its country, and its first-level code `CC.xx`) at home for the language? */
@@ -297,14 +284,14 @@ const RESERVED = /[|;=:*~\n]/
 
 /**
  * Names never shown in any language, whatever GeoNames' flags say: the Soviet-era names it lists as current beside
- * the city's own (Свердловск for Екатеринбург, Днепропетровск for Дніпро), and Bombay in Hindi.
+ * the city's own (Свердловск for Екатеринбург, Днепропетровск for Дніпро).
  */
 const NEVER = new Set(
   [
     'Ленинград', 'Свердловск', 'Горький', 'Куйбышев', 'Калинин', 'Сталинград', 'Царицын', 'Днепропетровск', 'Дніпропетровськ',
     'Кировоград', 'Кіровоград', 'Артёмовск', 'Артемовск', 'Артемівськ', 'Ворошиловград', 'Жданов', 'Загорск', 'Орджоникидзе',
     'Фрунзе', 'Ленинабад', 'Ленинакан', 'Целиноград', 'Акмола', 'Гурьев', 'Петроград', 'Станислав', 'Станиславов',
-    'Станіслав', 'Кировабад', 'Молотов', 'Ворошилов', 'बम्बई', 'बॉम्बे', 'बंबई',
+    'Станіслав', 'Кировабад', 'Молотов', 'Ворошилов',
   ].map((n) => n.normalize('NFC')),
 )
 
@@ -426,31 +413,15 @@ const persianJoins = (s: string) =>
     .replace(/([بپتثجچحخسشصضطظعغفقکگلمنهی])آ/gu, '$1\u200cآ')
 
 /**
- * Hindi spelling as the Central Hindi Directorate writes it (hi.md §0): a nasal before a consonant of its own class is
- * the anusvara (इन्दौर → इंदौर, हिन्द → हिंद, ताशकन्द → ताशकंद), and क, ख, ग take no nukta (लद्दाख़ → लद्दाख); ज़ and
- * फ़ keep it.
- */
-const hindiForm = (s: string) =>
-  s
-    .replace(/\u200d/g, '')
-    .replace(/ङ्(?=[कखगघ])|ञ्(?=[चछजझ])|ण्(?=[टठडढ])|न्(?=[तथदध])|म्(?=[पफबभ])/gu, 'ं')
-    .normalize('NFD')
-    .replace(/([कखग])\u093c/gu, '$1')
-    .normalize('NFC')
-
-/**
  * A name as the language's table writes it: Unicode normalization, Persian letter forms and half-spaces, with no
- * direction marks and only the town's part of GeoNames' "City، Region" form (فیلادلفیا، پنسیلوانیا), Hindi without
- * joiners and in the Directorate's spelling, the Cyrillic apostrophe, no stress marks (GeoNames marks the stress on a
- * few names), a class word in lower case as Russian and Ukrainian write it (GeoNames writes «Свердловская Область»,
- * «Тихий Океан»), Italian's typographic apostrophe (Francoforte sull’Oder, it.md), and Vietnamese Đ where GeoNames
- * writes the Icelandic Ð (Ðà Lạt).
+ * direction marks and only the town's part of GeoNames' "City، Region" form (فیلادلفیا، پنسیلوانیا), the Cyrillic
+ * apostrophe, no stress marks (GeoNames marks the stress on a few names), a class word in lower case as Russian and
+ * Ukrainian write it (GeoNames writes «Свердловская Область», «Тихий Океан»), Italian's typographic apostrophe
+ * (Francoforte sull’Oder, it.md), and Vietnamese Đ where GeoNames writes the Icelandic Ð (Ðà Lạt).
  */
 export function cleanName(name: string, lang: Lang): string {
   const s = name.normalize('NFC').trim()
   if (lang === 'fa') return persianJoins(persianForm(s.replace(/[\u200e\u200f\u202a-\u202e]/g, '').split(/\s*[،٬]\s*/)[0]))
-  // GeoNames spells a few Hindi names with zero-width joiners that force half forms (Minsk): the plain spelling.
-  if (lang === 'hi') return hindiForm(s)
   if (lang === 'uk' || lang === 'ru')
     return ukApostrophe(s)
       .replace(/[\u0300\u0301]/g, '')
@@ -2252,237 +2223,6 @@ export const OVERRIDES: Record<Lang, Record<string, string>> = {
     'UA:*Autonomous Republic of Crimea': 'کریمه',
     'UA:*Republic of Crimea': 'کریمه',
   },
-  /**
-   * Hindi: the modern official names where GeoNames' first Hindi name is the old one (मुंबई, not बम्बई; बेंगलुरु, not
-   * बंगलौर; प्रयागराज, not इलाहाबाद), the common spellings of Moscow and Paris, and the states and territories it has
-   * no Hindi name for, in the Central Hindi Directorate's spelling (anusvara: झारखंड, आंध्र प्रदेश).
-   */
-  hi: {
-    1275339: 'मुंबई',
-    1277333: 'बेंगलुरु',
-    1278994: 'प्रयागराज',
-    1261731: 'नासिक',
-    524901: 'मॉस्को',
-    2988507: 'पेरिस',
-    'IN.21': 'ओडिशा',
-    'IN.14': 'लक्षद्वीप',
-    'IN.52': 'दादरा और नगर हवेली और दमन और दीव',
-    'IN.02': 'आंध्र प्रदेश',
-    'IN.38': 'झारखंड',
-    'IN.20': 'नागालैंड',
-    'IN.05': 'चंडीगढ़',
-    'IN.25': 'तमिलनाडु',
-    'IN.01': 'अंडमान और निकोबार द्वीपसमूह',
-    'GB:Stonehenge': 'स्टोनहेंज',
-    'US:Mount Rainier': 'माउंट रेनियर',
-    'PK:K2': 'के2',
-    'CL:Moai': 'मोआई',
-    'ES:Alhambra': 'अलहम्ब्रा',
-    /** Modern official names where GeoNames' Hindi one is the old (गुलबर्ग, मैंगलूर, बेलगाँव), and a few misspellings. */
-    'IN:Kalaburagi': 'कलबुर्गी',
-    'IN:Mangaluru': 'मंगलुरु',
-    'IN:Belagavi': 'बेलगावी',
-    'IN:Mysuru': 'मैसूरु',
-    'IN:Shivamogga': 'शिवमोग्गा',
-    'IN:Ballari': 'बल्लारी',
-    'IN:Korba': 'कोरबा',
-    'IN:Gondiā': 'गोंदिया',
-    'IN:Malda': 'मालदा',
-    'IN:Gangtok': 'गंगटोक',
-    'IN:Kozhikode': 'कोझिकोड',
-    'RU:Rostov-on-Don': 'रोस्तोव-ऑन-डॉन',
-    /**
-     * Native review (2026-11-22). Bern (GeoNames' first Hindi name for it is the Atharvaveda), names Hindi readers and
-     * the Hindi press write otherwise than GeoNames' only form (त्रिपोली, मैड्रिड, नेपल्स; हवाई अड्डा, not
-     * विमानक्षेत्र, and an airport's name as its label gives it), misspellings, Intl's own spelling of Hong Kong and
-     * Macao, and the capitals, Indian cities and seas GeoNames has no Hindi name for.
-     */
-    2661552: 'बर्न',
-    2210247: 'त्रिपोली',
-    170063: 'अलेप्पो',
-    3117735: 'मैड्रिड',
-    3435910: 'ब्यूनस आयर्स',
-    3172394: 'नेपल्स',
-    325363: 'अदाना',
-    933773: 'गाबोरोने',
-    792680: 'बेलग्रेड',
-    2759794: 'एम्स्टर्डम',
-    276781: 'बेरूत',
-    1819729: 'हाँग काँग',
-    1821274: 'मकाऊ',
-    2314302: 'किंशासा',
-    2193733: 'ऑकलैंड',
-    2158177: 'मेलबर्न',
-    287286: 'मस्कट',
-    1735161: 'कुआलालंपुर',
-    ':Atlantic Ocean': 'अटलांटिक महासागर',
-    'SG:Changi Airport': 'चांगी हवाई अड्डा',
-    'GB:Heathrow Airport': 'हीथ्रो हवाई अड्डा',
-    'AE:Dubai International Airport': 'दुबई अंतरराष्ट्रीय हवाई अड्डा',
-    'CA:Pearson Airport': 'पियर्सन हवाई अड्डा',
-    'FR:Charles de Gaulle Airport': 'चार्ल्स डी गॉल हवाई अड्डा',
-    'IN:Puducherry': 'पुडुचेरी',
-    1268782: 'जालंधर',
-    1254361: 'तिरुनेलवेली',
-    1254348: 'तिरुप्पुर',
-    1261529: 'नेल्लोर',
-    1253573: 'वडोदरा',
-    1253993: 'ऊटी',
-    1252948: 'वारंगल',
-    1265859: 'कृष्णनगर',
-    1261931: 'नंदुरबार',
-    1262332: 'मुज़फ़्फ़रनगर',
-    1253184: 'विजयवाड़ा',
-    1264521: 'मदुरै',
-    1271175: 'गिरिडीह',
-    162183: 'अश्गाबात',
-    5391959: 'सैन फ़्रांसिस्को',
-    'US:Golden Gate Bridge': 'गोल्डन गेट ब्रिज',
-    2879139: 'लाइपज़िग',
-    1821306: 'नोम पेन्ह',
-    611717: 'त्बिलिसी',
-    3583361: 'सैन साल्वाडोर',
-    1835329: 'देगू',
-    4699066: 'ह्यूस्टन',
-    2413876: 'बंजुल',
-    2950159: 'बर्लिन',
-    360630: 'काहिरा',
-    4140963: 'वॉशिंगटन',
-    3530597: 'मैक्सिको सिटी',
-    98182: 'बगदाद',
-    756135: 'वारसॉ',
-    6094817: 'ओटावा',
-    1566083: 'हो ची मिन्ह सिटी',
-    1853909: 'ओसाका',
-    3173435: 'मिलान',
-    3871336: 'सैंटियागो',
-    1526273: 'अस्ताना',
-    2538475: 'रबात',
-    344979: 'अदीस अबाबा',
-    264371: 'एथेंस',
-    3067696: 'प्राग',
-    2618425: 'कोपेनहेगन',
-    2964574: 'डबलिन',
-    2800866: 'ब्रसेल्स',
-    290030: 'दोहा',
-    285787: 'कुवैत सिटी',
-    290340: 'मनामा',
-    71137: 'सना',
-    1258847: 'राजकोट',
-    1270396: 'हावड़ा',
-    1256436: 'सोलापुर',
-    1268295: 'कल्याण',
-    1269920: 'हुबली',
-    1262801: 'मुरादाबाद',
-    1266285: 'कोल्हापुर',
-    1278718: 'अमरावती',
-    1257806: 'सहारनपुर',
-    1271439: 'गया',
-    1260107: 'पटियाला',
-    1269006: 'झाँसी',
-    1276300: 'भागलपुर',
-    1271715: 'गांधीनगर',
-    1260476: 'पानीपत',
-    1267708: 'करनाल',
-    1275362: 'बोकारो',
-    1272175: 'दुर्गापुर',
-    1254187: 'त्रिशूर',
-    1278094: 'अयोध्या',
-    6619347: 'नवी मुंबई',
-    1256259: 'सिलवासा',
-    1179400: 'फ़ैसलाबाद',
-    ':Arabian Sea': 'अरब सागर',
-    ':Bay of Bengal': 'बंगाल की खाड़ी',
-    ':Mediterranean Sea': 'भूमध्य सागर',
-    ':Red Sea': 'लाल सागर',
-    ':Persian Gulf': 'फ़ारस की खाड़ी',
-    ':South China Sea': 'दक्षिण चीन सागर',
-    'VN:South China Sea': 'दक्षिण चीन सागर',
-    ':Arctic Ocean': 'आर्कटिक महासागर',
-    'NP:Mount Everest': 'माउंट एवरेस्ट',
-    'IN.22': 'पुडुचेरी',
-    /**
-     * Second pass over the native review (2026-11-22): Manchester as the Hindi press spells it, Gurgaon's landmark row
-     * as the city is now named, Aurangabad as its English label still has it (its renaming, like Port Blair's, is the
-     * owner's to decide), Washington, D.C. as hi.md's chip writes it, and the regions of Canada, Australia, the UK and
-     * Nepal GeoNames has no Hindi name for.
-     */
-    'GB:Manchester': 'मैनचेस्टर',
-    'IN:Gurgaon': 'गुरुग्राम',
-    'IN:Aurangabad': 'औरंगाबाद',
-    'US:Washington, D.C.': 'वॉशिंगटन डी.सी.',
-    'CA.04': 'न्यू ब्रंसविक',
-    'CA.05': 'न्यूफ़ाउंडलैंड और लैब्राडोर',
-    'CA.07': 'नोवा स्कोटिया',
-    'CA.09': 'प्रिंस एडवर्ड आइलैंड',
-    'CA.10': 'क्यूबेक',
-    'CA.11': 'सस्केचेवान',
-    'CA.12': 'युकॉन',
-    'CA.13': 'नॉर्थवेस्ट टेरिटरीज़',
-    'CA.14': 'नुनावुत',
-    'AU.04': 'क्वींसलैंड',
-    'AU.05': 'दक्षिण ऑस्ट्रेलिया',
-    'GB.WLS': 'वेल्स',
-    'NP.1': 'कोशी प्रदेश',
-    'NP.2': 'मधेश प्रदेश',
-    'NP.3': 'बागमती प्रदेश',
-    'NP.4': 'गंडकी प्रदेश',
-    'NP.5': 'लुंबिनी प्रदेश',
-    'NP.6': 'कर्णाली प्रदेश',
-    'NP.7': 'सुदूरपश्चिम प्रदेश',
-    /**
-     * Third review (2026-11-22). The US states as the curated chips spell them (एरिज़ोना, नेवादा, यूटा, ओरेगन, कैनसस;
-     * GeoNames has the candra-e and old word-for-word forms: टॅक्सस, नया मेक्सिको) and New York's as a state on its own
-     * row; Rio, Wuhan and Tel Aviv as the Hindi press writes them (the chip writes रियो डी जनेरियो); Leh and Kavaratti,
-     * missing though GeoNames names them; Venice and Cape Town as the chips write them; the nukta on ज़ and फ़ (hi.md
-     * §0); and the world's best-known landmarks.
-     */
-    'US.TX': 'टेक्सास',
-    'US.NM': 'न्यू मैक्सिको',
-    'US.NH': 'न्यू हैम्पशायर',
-    'US.AZ': 'एरिज़ोना',
-    'US.NV': 'नेवादा',
-    'US.UT': 'यूटा',
-    'US.OR': 'ओरेगन',
-    'US.KS': 'कैनसस',
-    'US.CO': 'कोलोराडो',
-    'US.ND': 'नॉर्थ डकोटा',
-    'US.SD': 'साउथ डकोटा',
-    'US.NC': 'नॉर्थ कैरोलिना',
-    'US.SC': 'साउथ कैरोलिना',
-    'US:#New York': 'न्यूयॉर्क राज्य',
-    3451190: 'रियो डी जनेरियो',
-    1791247: 'वुहान',
-    293397: 'तेल अवीव',
-    1264976: 'लेह',
-    1267390: 'कवरत्ती',
-    3164603: 'वेनिस',
-    3369157: 'केप टाउन',
-    'AU.03': 'नॉर्दर्न टेरिटरी',
-    'IN:Muzaffarpur': 'मुज़फ़्फ़रपुर',
-    'IN:Faridabad': 'फ़रीदाबाद',
-    'IN:Najafgarh': 'नजफ़गढ़',
-    'IN:Hazāribāgh': 'हज़ारीबाग',
-    'FR:Eiffel Tower': 'एफ़िल टॉवर',
-    'US:Statue of Liberty': 'स्टैच्यू ऑफ़ लिबर्टी',
-    'AE:Burj Khalifa': 'बुर्ज खलीफ़ा',
-    'CN:Great Wall of China': 'चीन की महान दीवार',
-    'RU:Kremlin': 'क्रेमलिन',
-    'SA:Mecca': 'मक्का',
-    'AU:Great Barrier Reef': 'ग्रेट बैरियर रीफ़',
-    /**
-     * Pre-ship review (2026-11-22). The time-lapse's war zones as hi.md §8 names them, in §0's spelling (no nukta on
-     * ग): the Gaza Strip and Gaza (GeoNames' ग़ज़ा is BBC Hindi's, a search name below), the West Bank (GeoNames'
-     * पश्चिमी तट too), and Crimea by the geocoders' three names for it (Photon's "Republic of Crimea" most often),
-     * with no qualifier; Ukraine and Lebanon are countries, which the browser names.
-     */
-    'PS.GZ': 'गाज़ा पट्टी',
-    'PS.WE': 'वेस्ट बैंक',
-    281133: 'गाज़ा',
-    'UA.11': 'क्रीमिया',
-    'UA:*Autonomous Republic of Crimea': 'क्रीमिया',
-    'UA:*Republic of Crimea': 'क्रीमिया',
-  },
 }
 
 /**
@@ -2551,32 +2291,5 @@ export const ALIASES: Record<Lang, Record<string, readonly string[]>> = {
     281184: ['قدس', 'بیت‌المقدس'],
     1526384: ['آلماآتی'],
     'TJ:Bokhtar': ['بختر', 'بختار'],
-  },
-  hi: {
-    1275339: ['बम्बई', 'बंबई'],
-    1277333: ['बंगलौर', 'बैंगलोर', 'बेंगलूरु', 'बंगलुरु', 'बेंगलुरू'],
-    1279228: ['अहमदनगर'],
-    1269939: ['होशंगाबाद'],
-    1278149: ['छत्रपति संभाजीनगर', 'संभाजीनगर'],
-    1259385: ['श्री विजयपुरम'],
-    1278994: ['इलाहाबाद'],
-    1261481: ['नयी दिल्ली'],
-    1275004: ['कलकत्ता'],
-    1253405: ['बनारस', 'काशी'],
-    1270642: ['गुड़गांव', 'गुड़गाँव'],
-    1264527: ['मद्रास'],
-    1259229: ['पूना'],
-    1253573: ['बड़ौदा'],
-    1254163: ['त्रिवेंद्रम'],
-    1273874: ['कोचीन'],
-    1262321: ['मैसूर'],
-    1263780: ['मंगलौर'],
-    1276533: ['बेलगाम'],
-    1270752: ['गुलबर्गा'],
-    2988507: ['पैरिस'],
-    // Gaza as BBC Hindi writes it, and the West Bank as GeoNames does (hi.md §8 shows गाज़ा, वेस्ट बैंक).
-    281133: ['ग़ज़ा'],
-    'PS:*Gaza Strip': ['ग़ज़ा पट्टी'],
-    'PS:*West Bank': ['पश्चिमी तट'],
   },
 }

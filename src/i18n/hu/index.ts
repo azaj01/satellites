@@ -1,7 +1,7 @@
 /**
- * The Hindi bundle: every namespace of the hi copy in one module, so the language is ONE chunk that index.html's boot
- * script starts downloading beside the app (src/i18n/runtime.ts) and main.tsx awaits before the first render. A Hindi
- * reader never sees English flash before «किसी चीज़ ने इस हफ़्ते आपको देखा।», and no message waits on a second
+ * The Hungarian bundle: every namespace of the hu copy in one module, so the language is ONE chunk that index.html's
+ * boot script starts downloading beside the app (src/i18n/runtime.ts) and main.tsx awaits before the first render. A
+ * Hungarian reader never sees English flash before «Valami figyelt téged a héten», and no message waits on a second
  * request.
  *
  * Each key is the namespace's file name, which is the key its English file declares with ns() (src/i18n/en/*.ts), so
@@ -9,11 +9,10 @@
  * that namespace only. Every file is typed against its English (`typeof en`), so a missing message or a changed
  * parameter is a compile error here, not a blank on screen.
  *
- * The card is the one namespace that lives outside this folder: the share card and share page print the same words as
- * the share sheet's preview and PNG, and the server cannot import the app's catalogs, so the app takes the very module
- * the server reads (api/_lib/i18n/card/hi.ts). `exonyms` names places in Hindi (नई दिल्ली, मुंबई, लंदन): its table is a
- * chunk of its own, which `ready` loads before a switch to Hindi shows a place (./exonyms.ts). The style guide behind
- * every word is docs/i18n/hi.md.
+ * Two things live outside this folder, beside the server's copy, because the server prints the same words and cannot
+ * import the app's catalogs: the card (api/_lib/i18n/card/hu.ts, the very module the server reads, listed here as
+ * `card`) and the article a Hungarian sentence puts before a satellite's name (api/_lib/i18n/card/huNames.ts: *a
+ * Sentinel-2C*, *az ISS*), which the namespaces here and the card both call. The style guide behind every word is docs/i18n/hu.md.
  */
 import type { Bundle } from '../runtime'
 import switcher from './switcher'
@@ -36,8 +35,7 @@ import results from './results'
 import verdicts from './verdicts'
 import pass from './pass'
 import engine from './engine'
-import exonyms from './exonyms'
-import card from '../../../api/_lib/i18n/card/hi'
+import card from '../../../api/_lib/i18n/card/hu'
 
 export default {
   switcher,
@@ -60,8 +58,5 @@ export default {
   verdicts,
   pass,
   engine,
-  exonyms,
   card,
 } satisfies Bundle
-/** Before a switch to this language shows it: its place names (./exonyms.ts, a chunk of its own). */
-export const ready = (): Promise<void> => exonyms.load?.() ?? Promise.resolve()

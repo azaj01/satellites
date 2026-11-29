@@ -43,8 +43,8 @@ const columnsFor = (width: number, height: number) => (width >= WIDE || height <
 
 /** English first, then the Latin-script languages by their own names, then the others by script, in Unicode's order. */
 const ORDER: readonly Locale[] = [
-  'en', 'id', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'pt-BR', 'vi', 'tr',
-  'ru', 'uk', 'ar', 'fa', 'hi', 'ja', 'ko', 'zh-Hans', 'zh-Hant',
+  'en', 'id', 'de', 'es', 'fr', 'it', 'hu', 'nl', 'pl', 'pt-BR', 'vi', 'tr',
+  'ru', 'uk', 'ar', 'fa', 'ja', 'ko', 'zh-Hans', 'zh-Hant',
 ]
 
 /**
