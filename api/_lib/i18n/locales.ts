@@ -15,7 +15,7 @@ export const LOCALES = ['en', 'es', 'fr', 'de', 'pt-BR', 'it', 'nl', 'pl', 'tr',
 export type Locale = (typeof LOCALES)[number]
 
 /** Writing systems the design tunes type for (html[data-script]: fonts, leading, tracking, label sizes). */
-export type Script = 'latin' | 'cyrillic' | 'cjk' | 'arabic' | 'devanagari'
+export type Script = 'latin' | 'cyrillic' | 'cjk' | 'arabic'
 
 /** CLDR cardinal plural categories (Intl.PluralRules), the keys a translation must supply for a count. */
 export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other'
