@@ -11,8 +11,9 @@
  *
  * The timeline's narrow day label takes the calendar's one- and two-letter weekdays (Intl's narrow form: «อา จ อ พ
  * พฤ ศ ส», what a Thai wall calendar prints over its columns): the short form «อาทิตย์ 1» is seven cells in a slot
- * made for about five. Elsewhere the weekday is the short form, the day's name without «วัน»: never «อา.» for a
- * week, which is «สัปดาห์» in this product (§3.1).
+ * made for about five, and the letters are told apart at a glance («อา» Sunday, «อ» Tuesday; «พ» Wednesday, «พฤ»
+ * Thursday). Elsewhere the weekday is the short form, the day's name without «วัน»: beside a date «อาทิตย์» is
+ * Sunday, which is why a week is always «สัปดาห์» in this product (§3.1).
  *
  * Relative times are numeric (an instrument says «30 ชม. ที่แล้ว», not "yesterday evening"): Intl's short style on
  * screen («12 นาทีที่แล้ว», «ใน 3 ชม.»), its long style for screen readers («12 นาทีที่ผ่านมา», «ในอีก 3 ชั่วโมง»),

@@ -14,9 +14,10 @@
  * holds satellites and debris alike, so the noun is «วัตถุ» and its classifier «ชิ้น», not «ดวง»), and zero is its
  * own words. What is done takes «เมื่อ» and its stamp («โหลดเมื่อ …»); what runs is «กำลัง…» (§1.1). The catalog's
  * age is Intl's short relative form, the one the rows use everywhere («42 นาทีที่แล้ว», «5 ชม. ที่แล้ว», §5.4),
- * with «<1 นาทีที่แล้ว» under a minute, and «ข้อมูลเก่า» before a middle dot when stale: Thai puts no comma
- * between two phrases, and a bare «เก่า 3 วันที่แล้ว» would read as "went stale three days ago". GMST has no Thai
- * acronym, so it stays, like the ISO stamps, GitHub and the brand.
+ * and under a minute the 'time' namespace's own «เมื่อสักครู่»: a «<1» set against a Thai phrase («<1 นาทีที่แล้ว»)
+ * is read symbol by symbol, and one age must not be said two ways on one screen. When stale, «ข้อมูลเก่า» comes
+ * before a middle dot: Thai puts no comma between two phrases, and a bare «เก่า 3 วันที่แล้ว» would read as "went
+ * stale three days ago". GMST has no Thai acronym, so it stays, like the ISO stamps, GitHub and the brand.
  */
 import type en from '../en/hud'
 import { relativeFormat } from '../../../api/_lib/i18n/dates'
@@ -30,9 +31,9 @@ const f = fmt('th')
 const ago = (n: number, unit: 'minute' | 'hour' | 'day') =>
   relativeFormat('th', 'short').format(-n, unit).replace(/(\d) /g, '$1\u00a0')
 
-/** The catalog's compact age: «<1 นาทีที่แล้ว», «42 นาทีที่แล้ว», «5 ชม. ที่แล้ว», «3 วันที่แล้ว». */
+/** The catalog's compact age: «เมื่อสักครู่», «42 นาทีที่แล้ว», «5 ชม. ที่แล้ว», «3 วันที่แล้ว». */
 function age(unit: AgeUnit, n: number): string {
-  if (unit === 'underMinute') return `<${ago(1, 'minute')}`
+  if (unit === 'underMinute') return 'เมื่อสักครู่'
   return ago(n, unit)
 }
 
