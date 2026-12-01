@@ -23,6 +23,10 @@
  * changes on screen and should be read before it ships. To add or fix one language, name it; the others stay as
  * committed until someone reads theirs.
  *
+ * The review dir gets, per language, the table one name a line (<lang>.txt) and its scope (<lang>.scope.tsv): every
+ * town, region, landmark, feature and sea the rules take, by GeoNames id, with the name chosen or none. A language
+ * GeoNames names thinly is read from that file: the empty rows are what OVERRIDES must name.
+ *
  * Source: GeoNames (CC BY 4.0).
  */
 import { spawn } from 'node:child_process'
@@ -347,6 +351,10 @@ async function main() {
     const rules = RULES[lang]
     const over = OVERRIDES[lang]
     const table: DisplayTable = new Map()
+    // For review: every place in the table's scope, by GeoNames id (a region's: its code), with the name chosen or none.
+    const scope: string[] = []
+    const inScope = (kind: string, id: string, cc: string, english: string, shown: string | undefined, pop = 0) =>
+      scope.push([kind, id, cc, english, shown ?? '', Math.round(pop)].join('\t'))
     const nameOf = (id: string, cc: string, home: boolean, region = false, avoid?: (n: string) => boolean) => {
       if (over[id] !== undefined) return over[id] || undefined
       const shown = displayName(alts.get(id)?.get(lang), lang, { region, home, cc, english: (alts.get(id)?.get('en') ?? []).map((a) => a.name), avoid })
@@ -393,6 +401,7 @@ async function main() {
         continue
       }
       const shown = inTable(t, home) ? nameOf(t.id, t.cc, home) : undefined
+      if (inTable(t, home)) inScope('town', t.id, t.cc, t.name, shown, t.pop)
       // At home, the town's own name where the data writes a census locality's compound (Valmadrera-Caserta) or the
       // wrong case (Cassano All'Ionio): Rules.compounds.
       const ownName =
@@ -421,6 +430,7 @@ async function main() {
       const forced = over[r.code] !== undefined
       const shown = forced ? over[r.code] || undefined : nameOf(id, r.cc, home, true, avoid)
       const english = !rules.latin && (home || rules.spelledRegions?.includes(r.cc)) ? regionEnglish(id, r.name) : spellings(id, r.name)
+      inScope('region', `${id} ${r.code}`, r.cc, r.name, shown, regionPop.get(r.code))
       if (!shown) continue
       const pop = regionPop.get(r.code) ?? 0
       // At home, under the geocoders' other spellings too (Rules.regionForms: Khanh Hoa province, Thành phố Hà Nội).
@@ -444,6 +454,7 @@ async function main() {
       const CC = cc.toUpperCase()
       const home = atHome(rules, CC, '')
       const shown = hit && (!rules.latin || hit.own) ? nameOf(hit.id, CC, home) : undefined
+      inScope('landmark', hit?.id ?? '', CC, name, shown)
       if (shown) addDisplay(table, { english: [name], cc: CC, region: false, pop: 1e6, home }, shown, { landmark: sharedWithTown(CC, name) })
     })
     // The features at home the offline list carries (its lakes, castles, islands and airports), the best known first,
@@ -452,6 +463,7 @@ async function main() {
     const named = (f: (typeof homeFeatures)[number]) => atHome(rules, f.cc, '') && !KEEPS_NAME.has(f.code) && (!rules.latin || ENGLISH_FEATURE.test(f.english))
     for (const f of homeFeatures.filter(named).slice(0, rules.homeFeatures ?? 0)) {
       const shown = nameOf(f.id, f.cc, true)
+      inScope('feature', f.id, f.cc, f.english, shown, f.names)
       // Not an abbreviation GeoNames lists as a name (DHM for the German Historical Museum).
       if (shown && !/^[\p{Lu}\d]{2,6}$/u.test(shown))
         addDisplay(table, { english: [f.english], cc: f.cc, region: false, pop: featurePop(f.names), home: true, feature: true }, shown, {
@@ -463,6 +475,7 @@ async function main() {
     for (const [id, w] of waters.slice(0, rules.waters)) {
       const fixed = over[`:${w.name}`]
       const shown = fixed === undefined ? nameOf(id, '', false) : fixed && cleanName(fixed, lang)
+      inScope('water', id, w.cc, w.name, shown || undefined)
       if (!shown) continue
       const english = [...englishOf(id, w.name, rules.latin), ...(WATER_SPELLINGS[w.name] ?? [])]
       addDisplay(table, { english, cc: '', region: false, pop: w.names }, shown)
@@ -548,6 +561,7 @@ export default ${literal(names)}
 `,
     )
     report.push(`${lang}: ${entries} names, ${bytes} bytes, ${gz} gzip`)
+    if (REVIEW) writeFileSync(join(REVIEW, `${lang}.scope.tsv`), scope.join('\n') + '\n')
     if (REVIEW) writeFileSync(join(REVIEW, `${lang}.txt`), names.split('|').flatMap((g) => g.split(';').map((e, i) => (i ? `${g.slice(0, g.indexOf(':'))}:${e}` : e))).join('\n') + '\n')
   }
   if (REVIEW) writeFileSync(join(REVIEW, 'waters.txt'), waters.map(([id, w]) => `${id}\t${w.name}\t${w.names}`).join('\n') + '\n')
