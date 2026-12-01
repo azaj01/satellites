@@ -85,8 +85,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
   // Added 2026-12-01 in Persian's place (owner: Persian is no longer a language of the app). Thai's own calendar is
   // the Buddhist era (Intl's default for th: 1 พ.ย. 2569), but everything the data stamps is Gregorian (UTC stamps,
   // ISO dates, the time-lapse's years), and one screen must not count years two ways: Gregorian years, Western digits.
-  // Unlisted until its copy, faces and place names are in: reachable by ?hl=th only.
-  th: L('th', 'ไทย', 'Thai', 'thai', ['other'], { intl: 'th-u-ca-gregory', listed: false }),
+  th: L('th', 'ไทย', 'Thai', 'thai', ['other'], { intl: 'th-u-ca-gregory' }),
 }
 
 export const DEFAULT_LOCALE: Locale = 'en'
