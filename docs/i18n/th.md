@@ -19,7 +19,7 @@ such a reader should confirm first are listed at the end ("Open questions for a 
 
 1. **A count is noun, number, classifier, and the number never leaves its classifier.** *ดาวเทียม 256 ดวง*, *ภาพ 12
    ภาพ*, *ผ่าน 31 ครั้ง*, *7 วัน*. The space between the number and the classifier (or unit) is a no-break space,
-   written in the catalog as the escape ` `, never as the literal character (§6.6). A bare number before a noun
+   written in the catalog as the escape `\u00a0`, never as the literal character (§6.6). A bare number before a noun
    (*256 ดาวเทียม*) is a calque and is never written.
 2. **Thai writes no full stop.** A sentence ends at a space; a clause ends at a space. No *.* closes a Thai sentence
    anywhere (headlines, cards, posts, About), and no comma joins clauses. So every sentence must be short enough, and
@@ -223,7 +223,7 @@ Spell them as the Royal Society does (*ลิงก์* not *ลิงค์*, *
 **Final:** *เลือกสถานที่ใดก็ได้บนโลก แล้วดูดาวเทียมทุกดวงที่โคจรผ่านเหนือที่นั่นใน 7 วันที่ผ่านมา พร้อมภาพจริงที่
 ดาวเทียมถ่ายไว้*
 
-- The number tied to its unit: `…ใน 7 วันที่ผ่านมา…`. The same sentence is `card.page.description`.
+- The number tied to its unit: `…ใน 7\u00a0วันที่ผ่านมา…`. The same sentence is `card.page.description`.
 - *เลือก* covers every way in (typing, chips, a pin, the location button). *ภาพจริง*: "actual". *ถ่ายไว้* is allowed
   here: the sentence is about taking the pictures, not the product verb.
 
@@ -237,12 +237,12 @@ Spell them as the Royal Society does (*ลิงก์* not *ลิงค์*, *
 | A one-day window | `ใน 24 ชั่วโมงที่ผ่านมา **…** *[PLACE]*` |
 | Old window (`from`, `to` from `time.dayMonth`) | `ระหว่าง [FROM] ถึง [TO] **ดาวเทียม [NUM] ดวงเฝ้ามอง** *[PLACE]*` |
 
-Parts: `['ใน ', '7', ' วันที่ผ่านมา ', strong('ดาวเทียม ', num('256'), ' ดวงเฝ้ามอง'), ' ', accent(place)]`.
+Parts: `['ใน ', '7', '\u00a0วันที่ผ่านมา ', strong('ดาวเทียม\u00a0', num('256'), '\u00a0ดวงเฝ้ามอง'), ' ', accent(place)]`.
 
 - **Accent:** the place only. **Strong:** the noun, the count, the classifier and the verb. Nothing after the place.
 - The place closes the sentence: Thai is subject, verb, object, and the last word of a Thai sentence is where the
   weight falls. Write the place with a plain space before it and plain spaces inside it.
-- In a display headline the noun is tied to its number too (*ดาวเทียม 256 ดวงเฝ้ามอง*): a line must not
+- In a display headline the noun is tied to its number too (*ดาวเทียม\u00a0256\u00a0ดวงเฝ้ามอง*): a line must not
   open on a bare number.
 
 **Headline, none** (`results.headline.none`), no strong part, the place still the accent:
@@ -254,7 +254,7 @@ Parts: `['ใน ', '7', ' วันที่ผ่านมา ', strong('ด�
 
 | Case | Text |
 |:--|:--|
-| k ≥ 1 | `['มีภาพเผยแพร่สู่สาธารณะ', strong('อย่างน้อย'), ' ', num('31'), ' ภาพ']` with a plain space before the strong part (*อย่างน้อย* shows while the count can grow; the sentence reads with and without it) |
+| k ≥ 1 | `['มีภาพเผยแพร่สู่สาธารณะ', strong('อย่างน้อย'), ' ', num('31'), '\u00a0ภาพ']` with a plain space before the strong part (*อย่างน้อย* shows while the count can grow; the sentence reads with and without it) |
 | none, this week / that week | *สัปดาห์นี้ไม่มีภาพเผยแพร่สู่สาธารณะ* / *สัปดาห์นั้นไม่มีภาพเผยแพร่สู่สาธารณะ* |
 | none, on a card or post | *ไม่มีภาพเผยแพร่สู่สาธารณะ* |
 | archives down (long) | *คลังภาพไม่ตอบกลับ ตอนนี้เราจึงนับภาพสาธารณะไม่ได้* |
@@ -269,7 +269,7 @@ Parts: `['ใน ', '7', ' วันที่ผ่านมา ', strong('ด�
 |:--|:--|
 | sunNeverRose | *ดวงอาทิตย์ไม่ขึ้นเลยทั้งสัปดาห์ กล้องกลางวันจึงมองไม่เห็นสถานที่นี้* |
 | sunBarelyRose | *ดวงอาทิตย์แทบไม่ขึ้น กล้องกลางวันจึงมองไม่เห็นสถานที่นี้* |
-| infrared | `['ดาวเทียมอุตุนิยมวิทยายังกวาดภาพผ่านด้วยอินฟราเรด ', num('42'), ' ครั้ง']` |
+| infrared | `['ดาวเทียมอุตุนิยมวิทยายังกวาดภาพผ่านด้วยอินฟราเรด ', num('42'), '\u00a0ครั้ง']` |
 | radar | *เรดาร์ไม่ต้องใช้แสง* then the hand-joined list, then *เข้ามาในระยะรวม [NUM] ครั้ง* |
 | unpublished | *Sentinel-2 หรือ Landsat โคจรผ่านตอนกลางวัน 3 ครั้ง แต่ยังไม่มีภาพเผยแพร่* |
 | none | *ไม่มีดาวเทียมถ่ายภาพแบบเปิดดวงใดโคจรผ่านตอนกลางวัน* |
@@ -316,13 +316,13 @@ The place is the last block, the accent, with no full stop after it.
 
 | Message | Parts | Reads |
 |:--|:--|:--|
-| `headline` | `['ดาวเทียม [N] ดวง', 'เฝ้ามอง', accent(place)]` | ดาวเทียม 7 ดวง / เฝ้ามอง / *Waterloo* |
+| `headline` | `['ดาวเทียม\u00a0[N]\u00a0ดวง', 'เฝ้ามอง', accent(place)]` | ดาวเทียม 7 ดวง / เฝ้ามอง / *Waterloo* |
 | `headline`, n = 0 | `['ไม่มีดาวเทียม', 'ที่เราติดตาม', 'เฝ้ามอง', accent(place)]` | |
 | `headlineBy.imaged` | `['[SAT]', 'เฝ้ามอง', accent(place)]` | Sentinel-2C / เฝ้ามอง / *Waterloo* |
 | `headlineBy.likely` | `['[SAT]', 'กวาดภาพผ่าน', accent(place)]` | |
 | `headlineBy.could` | `['[SAT]', 'อาจหันมามอง', accent(place)]` | |
 | `headlineBy.overhead` | `['[SAT]', 'โคจรผ่านเหนือ', accent(place)]` | ISS / โคจรผ่านเหนือ / *Waterloo* |
-| `headlineWeek` | `['สัปดาห์นี้', 'ดาวเทียม [N] ดวง', 'เฝ้ามอง', accent(place)]`; n = 0: `['สัปดาห์นี้', 'ไม่มีดาวเทียม', 'ที่เราติดตาม', 'เฝ้ามอง', accent(place)]` | |
+| `headlineWeek` | `['สัปดาห์นี้', 'ดาวเทียม\u00a0[N]\u00a0ดวง', 'เฝ้ามอง', accent(place)]`; n = 0: `['สัปดาห์นี้', 'ไม่มีดาวเทียม', 'ที่เราติดตาม', 'เฝ้ามอง', accent(place)]` | |
 
 - A nameless satellite is *ดาวเทียมดวงหนึ่ง* in a sentence or headline, *ดาวเทียมไม่ทราบชื่อ* as a label on its own.
 - Every other line of the card (the line under the headline, notes, chips) is written so that it fits its line, or
@@ -465,7 +465,7 @@ The established Thai name, as the Royal Society's gazetteer and Thai news write 
 แกรนด์แคนยอน, น้ำตกไนแอการา, คลองปานามา, คลองสุเอซ, ภูเขาไฟฟูจิ, ยอดเขาเอเวอเรสต์, นครวัด, เวนิส, ปารีส, อิสตันบูล,
 โตเกียว, สิงคโปร์, ฮ่องกง, เซี่ยงไฮ้, เชอร์โนบิล, ซานโตรีนี*). A place Thai has no settled name for keeps its own
 name in Latin letters (*Palm Jumeirah, Hardy Reef, Sossusvlei*) rather than an invented transliteration. A common noun
-that says what the thing is comes first, as Thai builds names (*เขื่อนฮูเวอร์, ทะเลสาบมี้ด, ภูเขาไฟเอตนา*). Sublabels
+that says what the thing is comes first, as Thai builds names (*เขื่อนฮูเวอร์, ทะเลสาบมีด, ภูเขาไฟเอตนา*). Sublabels
 run from the most specific place outward, separated by a space where every part is Thai and by a comma and a space
 where a part is Latin; the United States is *สหรัฐอเมริกา* (chips and tight lines: *สหรัฐฯ*). Chips stay under about
 12 spacing characters. Usage stats, lookups and shares keep the English label.
@@ -516,8 +516,8 @@ classifier (*ภาพ, ครั้ง, วัน, นาที, ชั่ว�
 - "Other": *ดาวเทียมเรดาร์อีก 7 ดวง*. Ordinals: *ภาพที่ 3 จาก 27 ภาพ*; a visual counter goes through
   `system.counter` (*3 / 12*: Thai short dates are written with month names, so a slash is not a date).
 - Zero is its own sentence: *ไม่มีดาวเทียม…ดวงใด…*, *ไม่มีภาพ…*. Never *0 ดวง*.
-- The number is tied to its classifier or unit by ` `; the noun before the number takes a plain space in
-  running text and ` ` in display headlines and card parts.
+- The number is tied to its classifier or unit by `\u00a0`; the noun before the number takes a plain space in
+  running text and `\u00a0` in display headlines and card parts.
 
 ### 5.4 Dates, times and years inside sentences
 
@@ -599,12 +599,12 @@ letters to imitate tracking.
 ### 6.6 Line breaking and the no-break space
 
 Browsers break Thai between words by dictionary, so a line can end almost anywhere a word ends. What must stay
-together is tied with a no-break space, written as the six-character escape ` ` in the source (never the literal
+together is tied with a no-break space, written as the six-character escape `\u00a0` in the source (never the literal
 character: editors and tools in this repository have replaced one with the other, and a literal one cannot be seen
 in review):
 
-- a number and its classifier or unit (*256 ดวง*, *786 km*, *7 วัน*);
-- in display headlines and card parts, the noun and its number too (*ดาวเทียม 256 ดวง*);
+- a number and its classifier or unit (*256\u00a0ดวง*, *786\u00a0km*, *7\u00a0วัน*);
+- in display headlines and card parts, the noun and its number too (*ดาวเทียม\u00a0256\u00a0ดวง*);
 - a clock and its zone where the catalog writes both.
 
 Never tie a place's words, never tie whole clauses, never insert U+200B or U+2060. A word the dictionary may not know
@@ -699,12 +699,12 @@ A label from a geocoder is shown as it comes and never corrected, translated or 
 | *มัน* | §1.3. | |
 | *ได้* + verb as past, *ทำการ*, *มีการ* | §2.3. | the verb |
 | Full stop at the end, comma after a time phrase | Not Thai. | a space |
-| A space inside a compound to "help" wrapping | It reads as a clause break. | closed up; ` ` only where §6.6 says |
+| A space inside a compound to "help" wrapping | It reads as a clause break. | closed up; `\u00a0` only where §6.6 says |
 | *ปี ค.ศ. / พ.ศ.*, Thai digits, *น.* | §0. | |
 
 ### 9.2 Reviewer's checklist (run it on every string)
 
-1. Every count is noun, number, classifier with the right classifier; the number tied by ` `; zero its own
+1. Every count is noun, number, classifier with the right classifier; the number tied by `\u00a0`; zero its own
    sentence.
 2. No full stop, no comma between clauses, no exclamation mark; sentences split by one space.
 3. *คุณ* / *เรา* / *ฉัน* as §1; no particles, no *กรุณา*, no *ขออภัย*, no *ท่าน*, no *มัน* in statements.
