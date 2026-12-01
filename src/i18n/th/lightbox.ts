@@ -9,8 +9,10 @@
  * («แชร์», «เล่นซ้ำ», «ปิด»). Zoom is «ซูมเข้า» / «ซูมออก», the pair every Thai phone and map says, which leaves
  * «ขยาย» to the gallery's expand. A position is «ภาพที่ 3 จาก 12 ภาพ» (§5.3), each number tied to the word it counts
  * by a no-break space; why the cover leads follows after a space, the only stop Thai writes. The zoom readout goes
- * through fmt('th'). In the pan tooltip the band's size stands before «ของ Landsat», so no number follows the
- * satellite's name; "pan" stays in the product line: it is the band's code, like "C2 L2" beside it.
+ * through fmt('th'). A clouded picture is «เมฆมาก» only when its percentage says so (70% and more); one that is
+ * clouded because cloud sits on the place says «เมฆบังจุด», whatever the scene's percentage. In the pan tooltip the
+ * band's size stands before «ของ Landsat», so no number follows the satellite's name; "pan" stays in the product
+ * line: it is the band's code, like "C2 L2" beside it.
  */
 import type en from '../en/lightbox'
 import { fmt } from '../../../api/_lib/i18n/format'
@@ -36,7 +38,10 @@ const lightbox: typeof en = {
   panTitle: 'ปรับให้คมชัดขึ้นด้วยแบนด์ 15\u00a0m ของ Landsat',
   panProduct: (pixel: string) => `Landsat C2 L2 + L1 pan · ${pixel}`,
   status: {
-    clouded: (pct?: number) => `เมฆมาก${pct !== undefined ? ` · ${f.int(pct)}%` : ''}`,
+    // A picture is clouded at 70% of the scene or with cloud on the place (CLOUDED_PCT): «เมฆมาก» is true only of
+    // the first, so under 70% the words are the pass list's and the card's for cloud on the place, «เมฆบังจุด».
+    clouded: (pct?: number) =>
+      pct === undefined ? 'เมฆบังจุด' : `${pct >= 70 ? 'เมฆมาก' : 'เมฆบังจุด'} · ${f.int(pct)}%`,
     clearAtSpot: 'จุดของคุณไร้เมฆ',
   },
   replayLabel: 'เล่นซ้ำการโคจรผ่านครั้งนี้บนลูกโลก',

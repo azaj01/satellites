@@ -6,17 +6,20 @@
  * กีซา», «แกรนด์แคนยอน», «น้ำตกไนแอการา», «คลองสุเอซ», «นครวัด», «เซี่ยงไฮ้»). Thai builds a name with the common noun
  * first, so a label says what the thing is where Thai readers would («ภูเขาไฟฟูจิ», «เขื่อนฮูเวอร์», «ยอดเขา
  * เอเวอเรสต์», «ภูเขาไฟวิสุเวียส»); a class noun is allowed here because the place is known, and a runtime place slot
- * never gets one (th.md §5.1). A place Thai has no settled spelling for keeps its own name in Latin letters («Hardy
- * Reef», «Sossusvlei», «Bingham Canyon», «Mount Whaleback», «Teide») rather than a transliteration nobody has seen.
+ * never gets one (th.md §5.1). A place Thai has no settled spelling for keeps its own name in Latin letters («Palm
+ * Jumeirah», which Thai writes three ways, «Hardy Reef», «Sossusvlei», «Bingham Canyon», «Mount Whaleback», «Teide»)
+ * rather than a transliteration nobody has seen.
  *
  * Three labels say what the point is rather than translate word for word: «ไร่วงกลมการ์เดนซิตี» (centre-pivot fields:
  * a literal "crop circles" would be the alien legend), «นาเกลือทะเลเดดซี» (the evaporation ponds) and «เรือนกระจก
  * อัลเมริอา». «เชอร์โนบิล» is the bare name, as English has it.
  *
  * Sublabels run from the most specific place outward, separated by spaces (Thai lists short Thai names with a space,
- * not a comma), with a comma only after a part in Latin letters. A US state takes «รัฐ», which is how Thai tells
- * «รัฐวอชิงตัน» from the capital; the United States is «สหรัฐอเมริกา», other countries as Thai writes them («ตุรกี»,
- * the name Thai readers use; «เมียนมา»-style official renamings are followed only where Thai usage has). Labels are
+ * not a comma), with a comma only after a part in Latin letters. A region takes its class noun («รัฐ», «แคว้น»,
+ * «จังหวัด», «มณฑล»), which is how Thai tells «รัฐวอชิงตัน» from the capital, and a town whose name reads as a common
+ * word takes «เมือง» («เมืองเพจ»: bare, it is a web page); the United States is «สหรัฐอเมริกา», other countries as
+ * Thai writes them («ตุรกี», the name Thai readers use; «เมียนมา»-style official renamings are followed only where
+ * Thai usage has). Labels are
  * written with plain spaces and no no-break space: once picked, a label is a [PLACE] slot like any other. Chips stay
  * under about 12 cells. Usage stats, record_lookup and shares keep the English label, so nothing here splits a count.
  *
@@ -32,7 +35,7 @@ const places: typeof en = {
   giza: { chip: 'กีซา', label: 'พีระมิดแห่งกีซา', sublabel: 'กีซา อียิปต์' },
   // "สุ่มให้ฉัน"
   uluru: { label: 'อูลูรู', sublabel: 'นอร์เทิร์นเทร์ริทอรี ออสเตรเลีย' },
-  palmJumeirah: { label: 'ปาล์มจูไมราห์', sublabel: 'ดูไบ สหรัฐอาหรับเอมิเรตส์' },
+  palmJumeirah: { label: 'Palm Jumeirah', sublabel: 'ดูไบ สหรัฐอาหรับเอมิเรตส์' },
   worldIslands: { label: 'หมู่เกาะเดอะเวิลด์', sublabel: 'ดูไบ สหรัฐอาหรับเอมิเรตส์' },
   grandCanyon: { label: 'แกรนด์แคนยอน', sublabel: 'รัฐแอริโซนา สหรัฐอเมริกา' },
   meteorCrater: { label: 'หลุมอุกกาบาตแบร์ริงเจอร์', sublabel: 'รัฐแอริโซนา สหรัฐอเมริกา' },
@@ -46,19 +49,19 @@ const places: typeof en = {
   niagaraFalls: { label: 'น้ำตกไนแอการา', sublabel: 'รัฐออนแทรีโอ แคนาดา' },
   panamaCanal: { label: 'คลองปานามา', sublabel: 'ประตูน้ำกาตุน ปานามา' },
   rioDeJaneiro: { label: 'รีโอเดจาเนโร', sublabel: 'ภูเขาชูการ์โลฟและหาดโกปากาบานา บราซิล' },
-  paris: { label: 'ปารีส', sublabel: 'อีล-เดอ-ฟร็องส์ ฝรั่งเศส' },
+  paris: { label: 'ปารีส', sublabel: 'แคว้นอีล-เดอ-ฟร็องส์ ฝรั่งเศส' },
   venice: { label: 'เวนิส', sublabel: 'แคว้นเวเนโต อิตาลี' },
   vesuvius: { label: 'ภูเขาไฟวิสุเวียส', sublabel: 'เนเปิลส์ อิตาลี' },
   istanbul: { label: 'อิสตันบูล', sublabel: 'ช่องแคบบอสพอรัส ตุรกี' },
   chernobyl: { label: 'เชอร์โนบิล', sublabel: 'แคว้นเคียฟ ยูเครน' },
   tableMountain: { label: 'ภูเขาเทเบิล', sublabel: 'เคปทาวน์ แอฟริกาใต้' },
-  kilimanjaro: { label: 'คิลิมันจาโร', sublabel: 'แคว้นคิลิมันจาโร แทนซาเนีย' },
+  kilimanjaro: { label: 'ยอดเขาคิลิมันจาโร', sublabel: 'แคว้นคิลิมันจาโร แทนซาเนีย' },
   everest: { label: 'ยอดเขาเอเวอเรสต์', sublabel: 'เนปาลและจีน' },
   angkorWat: { label: 'นครวัด', sublabel: 'เสียมราฐ กัมพูชา' },
   singapore: { label: 'สิงคโปร์', sublabel: 'มารีนาเบย์ สิงคโปร์' },
   hongKong: { label: 'ฮ่องกง', sublabel: 'อ่าววิกตอเรีย ฮ่องกง' },
   tokyo: { label: 'โตเกียว', sublabel: 'โตเกียว ญี่ปุ่น' },
-  fuji: { label: 'ภูเขาไฟฟูจิ', sublabel: 'ชิซูโอกะ ญี่ปุ่น' },
+  fuji: { label: 'ภูเขาไฟฟูจิ', sublabel: 'จังหวัดชิซูโอกะ ญี่ปุ่น' },
   sydneyHarbour: { label: 'อ่าวซิดนีย์', sublabel: 'ซิดนีย์ ออสเตรเลีย' },
   richat: { label: 'โครงสร้างริชาต', sublabel: 'ทะเลทรายสะฮารา มอริเตเนีย' },
   greatBlueHole: { label: 'เกรตบลูโฮล', sublabel: 'Lighthouse Reef, เบลีซ' },
@@ -73,7 +76,7 @@ const places: typeof en = {
   teide: { label: 'ภูเขาไฟ Teide', sublabel: 'เตเนรีเฟ สเปน' },
   kilauea: { label: 'ภูเขาไฟคีเลาเวอา', sublabel: 'รัฐฮาวาย สหรัฐอเมริกา' },
   craterLake: { label: 'ทะเลสาบเครเตอร์', sublabel: 'รัฐออริกอน สหรัฐอเมริกา' },
-  glenCanyonDam: { label: 'เขื่อนเกลนแคนยอน', sublabel: 'เพจ รัฐแอริโซนา สหรัฐอเมริกา' },
+  glenCanyonDam: { label: 'เขื่อนเกลนแคนยอน', sublabel: 'เมืองเพจ รัฐแอริโซนา สหรัฐอเมริกา' },
   gardenCity: { label: 'ไร่วงกลมการ์เดนซิตี', sublabel: 'รัฐแคนซัส สหรัฐอเมริกา' },
   almeria: { label: 'เรือนกระจกอัลเมริอา', sublabel: 'แคว้นอันดาลูซิอา สเปน' },
   gibraltar: { label: 'ยิบรอลตาร์', sublabel: 'ช่องแคบยิบรอลตาร์' },
