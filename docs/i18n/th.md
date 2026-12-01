@@ -98,10 +98,10 @@ The owner's constraint: it must not cost more money and must stay very fast for 
 | Command buttons | No address | A bare verb, or verb + object | Share → *แชร์* · Copy link → *คัดลอกลิงก์* · Cancel → *ยกเลิก* · Close → *ปิด* |
 | Invitations | *คุณ* or *ฉัน* as English has it | Verb first | Surprise me → *สุ่มให้ฉัน* · Check your place → *ดูสถานที่ของคุณ* |
 | Readout labels | No address, no verb | A noun phrase of one to three words | ALTITUDE → *ความสูง* · CLOUD AT SPOT → *เมฆที่จุด* |
-| Status lines | *กำลัง…* while it runs (with … where English has it); *…แล้ว* when done | | Creating link… → *กำลังสร้างลิงก์…* · Copied → *คัดลอกแล้ว* |
+| Status lines | *กำลัง…* while it runs (with … where English has it); *…แล้ว* when done. The computing readout's rows are log lines instead: a bare verb while running, *…แล้ว* when done (§3.7) | | Creating link… → *กำลังสร้างลิงก์…* · Copied → *คัดลอกแล้ว* |
 | Placeholders and hints | A verb phrase or noun phrase | | Search a place → *ค้นหาสถานที่* |
 | Error and fault notices | *คุณ* | What happened, a space, then the one action. No apology. | Your position isn’t available right now. Search for a place instead. → *ตอนนี้ระบุตำแหน่งของคุณไม่ได้ ลองค้นหาสถานที่แทน* |
-| About page | *คุณ*, a little more conversational | FAQ questions end with *?* | Can it see me? / No. → *มันมองเห็นฉันไหม? / ไม่* |
+| About page | *คุณ*, a little more conversational | FAQ questions end with *?*; "No" answers the question's own verb (*ไม่* after a verb question, *ไม่ใช่* after *…คือ…ไหม / …ใช่ไหม*) | Can it see me? / No. → *มันมองเห็นฉันไหม? / ไม่* |
 | Share post | Third person, except the hook | | *สัปดาห์นี้มีบางสิ่งเฝ้ามองคุณเช่นกัน* |
 | Accessibility text | Same as the visible surface | | Share this pass → *แชร์การโคจรผ่านครั้งนี้* |
 
@@ -143,7 +143,8 @@ The owner's constraint: it must not cost more money and must stay very fast for 
   drops it where Thai would (*ตำแหน่งของคุณ* once, then *ตำแหน่ง*).
 - **Aspect is said only when it matters.** Thai verbs carry no tense: the time phrase does (*ใน 7 วันที่ผ่านมา*,
   *เวลา 16:14 UTC*). Add *แล้ว* for "done" (*คัดลอกแล้ว*), *ยัง…ไม่* for "not yet", *กำลัง* for "in progress", and
-  nothing else: no *ได้ทำการ…*, no *ได้* + verb as a fake past.
+  nothing else: no *ได้ทำการ…*, no *ได้* + verb as a fake past in a statement. *ได้* stays inside *ว่า…หรือไม่*
+  ("whether it did": *ไม่เปิดเผยว่าได้หันมามองหรือไม่*), where it marks that the act took place.
 
 ### 2.2 Rhythm
 
@@ -153,7 +154,8 @@ The owner's constraint: it must not cost more money and must stay very fast for 
 - Verbs over noun chains: *เผยแพร่* not *ทำการเผยแพร่*; *โคจรผ่าน* not *มีการโคจรผ่าน*. *การ…* / *ความ…* only where
   the thing really is a noun (a heading, a readout label: *การโคจรผ่าน, ความสูง, ความเร็ว*).
 - Avoid the *ถูก* passive (it carries a sense of something done to a victim): *มีภาพเผยแพร่…*, *ยังไม่มีภาพเผยแพร่*,
-  or the active with its agent. *ถูกเมฆบัง* is the one natural use (the place did suffer the cloud).
+  or the active with its agent. It stays where the thing really did suffer it: *ถูกเมฆบัง*, *การเข้าถึงตำแหน่งถูก
+  ปิดกั้นอยู่*.
 
 ### 2.3 Avoid
 
@@ -443,6 +445,22 @@ Source of truth: `src/i18n/th/verdicts.ts`; the card mirrors it.
 | About | เกี่ยวกับ | |
 | loading | กำลังโหลด | |
 | settings / browser / connection | การตั้งค่า / เบราว์เซอร์ / การเชื่อมต่อ | |
+| plan view (the drawing of a pass) | แผนผังการโคจรผ่าน; short *แผนผัง* | never *มุมมองจากด้านบน* |
+| scan line (geostationary) | เส้นกวาดภาพ; short labels *เส้นกวาด* | *this scan*: *การกวาดภาพครั้งนี้* |
+| spectral band / radar band | ช่วงคลื่น / ย่านความถี่ (*ย่านความถี่ X*) | never *แบนด์* |
+| panchromatic | ขาวดำ | |
+| imager, instrument | กล้อง + its name (*กล้อง VIIRS*); alone *กล้องถ่ายภาพ*, *เครื่องมือ* | |
+| imaged / acquired (a globe label, any sensor) | บันทึกภาพ | holds for radar and weather scans, where *ถ่ายภาพ* would not |
+| constellation | กลุ่มดาวเทียม | |
+| operational / spare | ประจำการ / ดวงสำรอง | |
+| object (in the catalog) | วัตถุ (ชิ้น) | |
+| ascending / descending | ขาขึ้น / ขาลง | |
+| twilight | สนธยา | |
+| globe | ลูกโลก | |
+| zoom in / out | ซูมเข้า / ซูมออก | *ขยาย* is the gallery's expand |
+| try again / retry | ลองอีกครั้ง / ลองใหม่ | as English tells them apart |
+| just now | เมื่อสักครู่ | |
+| card / post / app | การ์ด / โพสต์ / แอป | |
 
 ### 4.2 Compass, and the two traps
 
@@ -555,11 +573,14 @@ Compass phrases, seasons, verdicts and lanes are tables in the catalog, each ent
 
 - **No full stop.** One plain space ends a sentence and separates clauses. Because the space is the only stop, do
   not scatter extra spaces inside a clause: Thai words are written closed up (*ดาวเทียมทุกดวงที่โคจรผ่าน*).
-- **Spaces that are written:** between sentences and clauses; before and after a number with its classifier or unit;
+- **Spaces that are written:** between sentences and clauses; before a number, and after its classifier or unit
+  where a new phrase starts (a verb or *ที่ผ่านมา* that belongs to the count closes up: *256 ดวงเฝ้ามอง*, *7 วัน
+  ที่ผ่านมา*);
   before and after Latin-script words and inserted names; before and after a parenthesis; after *:*; around *·* and
   *→* as the English has them.
 - **No comma** between Thai clauses or after an opening time phrase. A comma only between Latin items of a list
-  (§5.5) and inside numbers.
+  (§5.5), inside numbers, and between the facts of a spoken list (an accessible name that reads a row: *Sentinel-2C,
+  เฝ้ามอง, …*), where a name that ends in a digit needs the break.
 - **Question mark** on FAQ questions and the hooks, closed up to the last word (*…ไหม?*). No exclamation marks.
 - Quotation marks: **“…”**; inside them **‘…’**. Never ASCII quotes, never «» or 「」.
 - Ellipsis: … (one character), closed up. Colon: closed up to the word before, a space after.
