@@ -10,13 +10,11 @@ import deExonyms from '@/i18n/de/exonyms'
 import itExonyms from '@/i18n/it/exonyms'
 import ukExonyms from '@/i18n/uk/exonyms'
 import ruExonyms from '@/i18n/ru/exonyms'
-import faExonyms from '@/i18n/fa/exonyms'
 import huExonyms from '@/i18n/hu/exonyms'
 import deNames from '@/i18n/de/exonyms.gen'
 import itNames from '@/i18n/it/exonyms.gen'
 import ukNames from '@/i18n/uk/exonyms.gen'
 import ruNames from '@/i18n/ru/exonyms.gen'
-import faNames from '@/i18n/fa/exonyms.gen'
 import huNames from '@/i18n/hu/exonyms.gen'
 import { exonymSearch, typedKey } from './exonymSearch'
 import type { Place } from '@/types'
@@ -50,7 +48,7 @@ function serveFiles() {
 }
 
 /** Each language's own countries, as its namespace gives them (a name at home leads the same name abroad). */
-const HOME = { de: deExonyms, it: itExonyms, uk: ukExonyms, ru: ruExonyms, vi: viExonyms, fa: faExonyms, hu: huExonyms }
+const HOME = { de: deExonyms, it: itExonyms, uk: ukExonyms, ru: ruExonyms, vi: viExonyms, hu: huExonyms }
 
 const as = async (locale: keyof typeof HOME, names?: string) => {
   const { home, umlauts } = HOME[locale]
@@ -65,13 +63,7 @@ describe('typedKey', () => {
     expect([typedKey('Győr'), typedKey('Bécs'), typedKey('Újvidék')]).toEqual(['gyor', 'becs', 'ujvidek']) // ő, é, Ú, í
     expect(typedKey('Москва')).toBe(typedKey('МОСКВА'))
     expect(typedKey('Кам’янське')).toBe(typedKey("Кам'янське"))
-    expect(typedKey('كرج')).toBe(typedKey('کرج')) // Arabic kaf, Persian kaf
-    expect(typedKey('يزد')).toBe(typedKey('یزد'))
-    expect(typedKey('می\u200cشود')).toBe(typedKey('میشود')) // the zero-width non-joiner
-    // As keyboards type them: Persian without its madda or hamza, Ukrainian on a Russian layout or with a Latin i.
-    expect(typedKey('اسلام اباد')).toBe(typedKey('اسلام آباد'))
-    expect(typedKey('اذربایجان')).toBe(typedKey('آذربایجان'))
-    expect(typedKey('قایم شهر')).toBe(typedKey('قائم شهر'))
+    // As keyboards type them: Ukrainian on a Russian layout or with a Latin i.
     expect(typedKey('харкив')).toBe(typedKey('Харків'))
     expect(typedKey('Кривий Рiг')).toBe(typedKey('Кривий Ріг'))
     expect(typedKey('Белгород')).toBe(typedKey('Бєлгород'))
@@ -109,8 +101,8 @@ describe('exonymSearch', () => {
   })
 
   it('finds a region by its own label too', () => {
-    const r = exonymSearch('IR:Qom=قم;*Qom Province=قم;#Qom Province=استان قم', 'استان قم', key)
-    expect(r.map((a) => [a.key, a.kind, a.exact])).toEqual([['qom province', 'region', true]])
+    const r = exonymSearch('US:New York City=Нью-Йорк;*New York=Нью-Йорк;#New York=Штат Нью-Йорк', 'Штат Нью-Йорк', key)
+    expect(r.map((a) => [a.key, a.kind, a.exact])).toEqual([['new york', 'region', true]])
   })
 
   it('finds a German name typed without its umlauts', () => {
@@ -159,8 +151,6 @@ describe('searching in the visitor’s own names (real data)', () => {
     const nhaTrang = await searchLocal('Nhà Trắng', undefined, 6, exonymAlternates('Nhà Trắng', countryName), exonymHome())
     expect(nhaTrang.filter((r) => r.name === 'White House').map((r) => r.kind)).toEqual(['l'])
     expect(await first('Luân Đôn')).toMatchObject({ name: 'London', cc: 'GB' }) // not Tower Bridge, Cầu Tháp Luân Đôn
-    await as('fa', faNames)
-    expect(await first('لندن')).toMatchObject({ name: 'London', cc: 'GB' }) // not Heathrow, فرودگاه هیترو لندن
   })
 
   it('answers a Cyrillic query offline when the table knows the place, and asks the network when it does not', async () => {
@@ -177,15 +167,12 @@ describe('searching in the visitor’s own names (real data)', () => {
     expect(files.network().length).toBeGreaterThan(0)
   })
 
-  it('in Ukrainian and Persian too, with the place shown in that language', async () => {
+  it('in Ukrainian too, with the place shown in that language', async () => {
     serveFiles()
     await as('uk', ukNames)
-    expect(displayLabel((await searchPlaces('Харків'))[0])).toBe('Харків')
-    await as('fa', faNames)
-    const tehran = (await searchPlaces('تهران'))[0]
-    expect(tehran).toMatchObject({ label: 'Tehran', countryCode: 'ir' })
-    expect(displayLabel(tehran)).toBe('تهران')
-    expect((await searchPlaces('كرج'))[0]).toMatchObject({ label: 'Karaj' }) // typed with the Arabic kaf
+    const kharkiv = (await searchPlaces('Харків'))[0]
+    expect(kharkiv).toMatchObject({ label: 'Kharkiv', countryCode: 'ua' })
+    expect(displayLabel(kharkiv)).toBe('Харків')
   })
 
   it('reads a Latin query’s own files while the names download, and shows nothing before they are in', async () => {
@@ -281,9 +268,6 @@ describe('searching in the visitor’s own names (real data)', () => {
     await as('ru', ruNames)
     const murmansk = await first('Мурманск')
     expect([murmansk.label, murmansk.kind, displayLabel(murmansk)]).toEqual(['Murmansk', undefined, 'Мурманск'])
-    await as('fa', faNames)
-    expect(displayLabel(await first('اسلام اباد'))).toBe('اسلام\u200cآباد') // typed without its madda
-    expect(await first('قدس')).toMatchObject({ label: 'Jerusalem' }) // not Shahr-e Qods, شهر قدس
     expect(files.network()).toEqual([])
   })
 
@@ -314,8 +298,6 @@ describe('searching in the visitor’s own names (real data)', () => {
     const paracels = await searchPlaces('Hoàng Sa')
     expect(paracels[0]).toMatchObject({ countryCode: 'vn' })
     expect(paracels.slice(0, 4).some((p) => p.lat === 16.5 && p.lon === 112)).toBe(true)
-    await as('fa', faNames)
-    for (const [q, name] of [['غزه', 'غزه'], ['تخت جمشید', 'تخت جمشید'], ['آلماتی', 'آلماتی'], ['کیش', 'کیش']]) expect([q, await shown(q)]).toEqual([q, name])
     expect(files.network()).toEqual([])
   })
 
@@ -467,7 +449,6 @@ describe('searching in the visitor’s own names (real data)', () => {
     const asks: [keyof typeof HOME, string, string[]][] = [
       ['ru', ruNames, ['Палестина', 'Палестинские территории']],
       ['uk', ukNames, ['Палестина']],
-      ['fa', faNames, ['فلسطین']],
       ['it', itNames, ['Palestina']],
       ['hu', huNames, ['Palesztina', 'Palesztin Autonómia']],
       ['de', deNames, ['Palästina', 'Palästinensische Autonomiegebiete']],

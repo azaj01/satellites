@@ -1,8 +1,8 @@
 /**
  * The search through a language's place names (src/imagery/exonyms.ts holds the display half): a query typed the way
- * the visitor's language writes a place (Москва, Ha Noi, Mailand, تهران) finds the place the offline list files under
- * its English name, so a Cyrillic or Persian query is answered offline instead of by Open-Meteo, and a Vietnamese one
- * finds the capital Hà Nội before a hamlet of that name.
+ * the visitor's language writes a place (Москва, Ha Noi, Mailand) finds the place the offline list files under its
+ * English name, so a Cyrillic query is answered offline instead of by Open-Meteo, and a Vietnamese one finds the
+ * capital Hà Nội before a hamlet of that name.
  *
  * A chunk of its own, loaded with the table (exonyms.ts ensureExonyms) and only in a language that has one: English
  * downloads none of it. The table is indexed once, the first time a search reads it (~1,300 names: a scan per keystroke
@@ -67,21 +67,14 @@ const LOOK_ALIKE: Record<string, string> = { a: 'а', c: 'с', e: 'е', i: 'и',
 
 /**
  * A name as the visitor types it, for the search through a table: accents, case and punctuation folded as placeKey
- * folds them (Hà Nội, Ha Noi and ha noi meet); Persian's letter forms unified (ي ى → ی, ك → ک, ة → ه, the madda and
- * hamza dropped: آ, أ, إ → ا, ئ → ی, ۀ → ه), so a name typed on an Arabic keyboard, or without its madda, finds the
- * Persian one; the tatweel and the zero-width joiners dropped. Cyrillic is read as both Ukrainian and Russian keyboards
- * type it (і, ї, ы → и; є, э → е; ґ → г: харкив and Харків meet), and a Latin look-alike inside a Cyrillic word (Кривий
- * Рiг with a Latin i) as the Cyrillic letter. A mark that is no accent stays in its word (placeKey would cut the word at
- * it). Words stay apart by one space; TypedName.compact drops them too (نیویورک, نیو یورک).
+ * folds them (Hà Nội, Ha Noi and ha noi meet). Cyrillic is read as both Ukrainian and Russian keyboards type it (і, ї,
+ * ы → и; є, э → е; ґ → г: харкив and Харків meet), and a Latin look-alike inside a Cyrillic word (Кривий Рiг with a
+ * Latin i) as the Cyrillic letter. A mark that is no accent stays in its word (placeKey would cut the word at it).
+ * Words stay apart by one space; TypedName.compact drops them too (Нью-Йорк, Нью Йорк).
  */
 export function typedKey(s: string): string {
   const folded = s
-    .replace(/[\u0640\u200c\u200d]/g, '')
     .normalize('NFD')
-    .replace(/[يىئ]/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/[ةۀە]/g, 'ه')
-    .replace(/[\u0653-\u0655]/g, '')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .replace(/[łøæœßđðþıħ]/g, (c) => SPELLED[c])
@@ -200,15 +193,15 @@ export function countryAliasesTyped(aliases: Readonly<Record<string, readonly st
 
 /**
  * The places `query` stands for in the table `src`, best first, at most MAX_ALTERNATES: the names that are the query
- * (exact), whose later words are all of it (Hồ Chí Minh for Thành phố Hồ Chí Minh, but not exact: London's airports end
- * with London in Persian, and Shahr-e Qods is not Jerusalem), that start with it, or whose later words start with it
- * (3+ letters), and the `countries` named so (each country's offline key from `countryKey`, and its name in the list
- * where that is another, listCountryName). The exact ones come first,
- * in the table's order (largest first); then the rest, the language's `home` countries' first (Hà N is Hà Nội before Hà
- * Nam in China, Ки is Київ before Китай), each group in the table's order: the cap must not leave out the capital at
- * home for the first names the table writes abroad. A name two English names share in one country (the city Kyiv and
- * the list's landmark row for "Kiev" are both Киев) is one place, the larger, looked up under each of them (`also`, at
- * most MAX_ALSO more): the table may write first a spelling the list has no row for (a geocoder's).
+ * (exact), whose later words are all of it (Hồ Chí Minh for Thành phố Hồ Chí Minh, but not exact: Новгород ends Нижний
+ * Новгород and Великий Новгород alike, and is neither), that start with it, or whose later words start with it (3+
+ * letters), and the `countries` named so (each country's offline key from `countryKey`, and its name in the list where
+ * that is another, listCountryName). The exact ones come first, in the table's order (largest first); then the rest,
+ * the language's `home` countries' first (Hà N is Hà Nội before Hà Nam in China, Ки is Київ before Китай), each group
+ * in the table's order: the cap must not leave out the capital at home for the first names the table writes abroad. A
+ * name two English names share in one country (the city Kyiv and the list's landmark row for "Kiev" are both Киев) is
+ * one place, the larger, looked up under each of them (`also`, at most MAX_ALSO more): the table may write first a
+ * spelling the list has no row for (a geocoder's).
  */
 export function exonymSearch(
   src: string,

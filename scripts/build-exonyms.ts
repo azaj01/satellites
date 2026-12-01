@@ -1,9 +1,9 @@
 /**
- * Generate the place-name display tables: src/i18n/<de|it|uk|ru|vi|fa|hu>/exonyms.gen.ts, the names those languages
- * give the places the data names in English (München, Mosca, Київ, Москва, Hà Nội, تهران, Bécs), read by
- * src/imagery/exonyms.ts. Which names, and why, is scripts/exonyms.ts; this script only reads GeoNames and writes the
- * tables. It never touches the offline place list (public/places, scripts/build-places.ts): each rebuild of that adds
- * ~10 MB to git history, while a table is a few kB.
+ * Generate the place-name display tables: src/i18n/<de|it|uk|ru|vi|hu>/exonyms.gen.ts, the names those languages give
+ * the places the data names in English (München, Mosca, Київ, Москва, Hà Nội, Bécs), read by src/imagery/exonyms.ts.
+ * Which names, and why, is scripts/exonyms.ts; this script only reads GeoNames and writes the tables. It never touches
+ * the offline place list (public/places, scripts/build-places.ts): each rebuild of that adds ~10 MB to git history,
+ * while a table is a few kB.
  *
  * What a table covers (RULES in scripts/exonyms.ts): the towns of cities500 above the language's threshold, more at
  * home, the first-level regions (admin1CodesASCII), the curated landmarks (scripts/landmarks.ts) GeoNames knows (found
@@ -39,7 +39,6 @@ import itPlaces from '../src/i18n/it/places'
 import ukPlaces from '../src/i18n/uk/places'
 import ruPlaces from '../src/i18n/ru/places'
 import viPlaces from '../src/i18n/vi/places'
-import faPlaces from '../src/i18n/fa/places'
 import huPlaces from '../src/i18n/hu/places'
 import { placeKey } from '../src/imagery/placeKey'
 import {
@@ -113,7 +112,6 @@ const CURATED_IN: Record<Lang, Record<string, { label: string }>> = {
   uk: ukPlaces,
   ru: ruPlaces,
   vi: viPlaces,
-  fa: faPlaces,
   hu: huPlaces,
 }
 /** The offline list's landmark rows (`CC|key`): a curated place that is a city has none (the town's row is it). */
@@ -159,8 +157,8 @@ interface Town {
 }
 
 /**
- * A table as a single-quoted string literal, its invisible characters (Persian's zero-width non-joiner, a direction
- * mark) written as escapes, so the file shows them and an editor cannot drop them unseen.
+ * A table as a single-quoted string literal, its invisible characters (a soft hyphen, a zero-width non-joiner, a
+ * direction mark) written as escapes, so the file shows them and an editor cannot drop them unseen.
  */
 const literal = (s: string) =>
   `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\u00ad\u200b-\u200f\u2028\u2029\u2060\ufeff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)}'`
@@ -300,8 +298,8 @@ async function main() {
   for (const [id, bare] of cityRegions) regionNamed.set(`${regions.get(id)!.cc}|${placeKey(bare)}`, id)
   /**
    * A region's English spellings in a script table, at home (Rules.spelledRegions): the data's and every current one,
-   * each also without "Province", as OpenStreetMap names Iran's in a where line (Gilan, Kurdistan, Lorestan); never
-   * another region's own name (Moscow Oblast is also called Moscow in English, which is the city's region).
+   * each also without "Province", as OpenStreetMap names a province in a where line; never another region's own name
+   * (Moscow Oblast is also called Moscow in English, which is the city's region).
    */
   const regionEnglish = (id: string, name: string) => {
     const cc = regions.get(id)?.cc ?? ''
@@ -403,10 +401,10 @@ async function main() {
       else small.push(t)
     }
     // Regions: every one at home, and abroad those of the countries the rules list, and any the language names by hand
-    // by its code (Crimea in Persian, whose table names no other region of Ukraine). A Latin region whose English name
-    // says what it is (Krasnodar Krai, Chelyabinsk Oblast, Opole Voivodeship, District of Columbia) is not named by a
-    // bare name that is a town's in its country, in English or in the table (Krasnodar), or another region's (Altai);
-    // a canton, a state or a city-state keeps its usual bare name (Zürich, Bayern, Berlin).
+    // by its code (Crimea in Vietnamese, whose table names no other region of Ukraine). A Latin region whose English
+    // name says what it is (Krasnodar Krai, Chelyabinsk Oblast, Opole Voivodeship, District of Columbia) is not named
+    // by a bare name that is a town's in its country, in English or in the table (Krasnodar), or another region's
+    // (Altai); a canton, a state or a city-state keeps its usual bare name (Zürich, Bayern, Berlin).
     for (const [id, r] of regions) {
       const home = atHome(rules, r.cc, r.code)
       const listed = rules.regionsAbroad === 'all' || rules.regionsAbroad.includes(r.cc)
@@ -428,8 +426,8 @@ async function main() {
       // At home, under the geocoders' other spellings too (Rules.regionForms: Khanh Hoa province, Thành phố Hà Nội).
       const forms = home ? (rules.regionForms?.({ shown, english }) ?? []) : []
       addDisplay(table, { english: [...english, ...forms], cc: r.cc, region: true, pop, home }, shown, { forced })
-      // A region named like a town of its country gets a label of its own (Rules.regionLabel: استان قم, Tỉnh Thanh Hóa),
-      // so the two rows of a search differ; its where-line name stays the plain one.
+      // A region named like a town of its country gets a label of its own (Rules.regionLabel: Tỉnh Thanh Hóa), so the
+      // two rows of a search differ; its where-line name stays the plain one.
       const likeTown =
         !!townKeys.get(r.cc)?.has(placeKey(shown)) ||
         [...(table.get(r.cc) ?? [])].some(([key, e]) => !/^[*^#]/.test(key) && e.shown === shown)
