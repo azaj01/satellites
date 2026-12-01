@@ -7,8 +7,9 @@
  * - Vietnamese: every letter, digit and punctuation mark, upper and lower case, in the Vietnamese face of each role
  *   (the first in its stack): never half a word in a brand face.
  * - Russian and Ukrainian: every Cyrillic letter in the role's Cyrillic face (Martian Mono's own for mono).
- * - Persian and Arabic: every Arabic-script letter, both digit sets and the zero-width non-joiner in the role's Arabic
- *   face (ZWNJ from the same face as the letters it separates, or the run would break with a gap).
+ * - Arabic: every Arabic-script letter (Persian's too, which a place name can carry), both digit sets and the
+ *   zero-width non-joiner in the role's Arabic face (ZWNJ from the same face as the letters it separates, or the run
+ *   would break with a gap).
  * - English: its stacks list only the brand faces, so no other language's face is ever fetched for it.
  *
  * Each language's catalogs, where they exist (src/i18n/<locale>, api/_lib/i18n/card/<locale>.ts), add their own
@@ -233,7 +234,7 @@ describe('a Russian or Ukrainian page', () => {
   })
 })
 
-describe('a Persian or Arabic page', () => {
+describe('an Arabic page', () => {
   const stack = stacks(":root[data-script='arabic']")
   const own: Record<Role, string[]> = {
     sans: ['Watched Arabic'],
@@ -243,7 +244,7 @@ describe('a Persian or Arabic page', () => {
   }
   const persian = 'ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیآأإؤئءةۀكيـ'
   const digits = '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩٪٫٬،؛؟'
-  const text = persian + digits + '‌' + catalogLetters('fa', /[\p{Script=Arabic}‌]/gu) + catalogLetters('ar', /[\p{Script=Arabic}‌]/gu)
+  const text = persian + digits + '‌' + catalogLetters('ar', /[\p{Script=Arabic}‌]/gu)
 
   it('sets every letter (پ چ ژ گ ک ی), both digit sets and the non-joiner in each role’s Arabic face', () => {
     expect(misses(stack, text, (role, family) => own[role].includes(family))).toEqual({})

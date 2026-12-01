@@ -10,7 +10,6 @@ import {
   cleanName,
   displayName,
   latinWorthWriting,
-  persianForm,
   pickName,
   RULES,
   serializeDisplay,
@@ -24,14 +23,12 @@ import it_ from '@/i18n/it/exonyms.gen'
 import uk from '@/i18n/uk/exonyms.gen'
 import ru from '@/i18n/ru/exonyms.gen'
 import vi from '@/i18n/vi/exonyms.gen'
-import fa from '@/i18n/fa/exonyms.gen'
 import hu from '@/i18n/hu/exonyms.gen'
 import deNs from '@/i18n/de/exonyms'
 import itNs from '@/i18n/it/exonyms'
 import ukNs from '@/i18n/uk/exonyms'
 import ruNs from '@/i18n/ru/exonyms'
 import viNs from '@/i18n/vi/exonyms'
-import faNs from '@/i18n/fa/exonyms'
 import huNs from '@/i18n/hu/exonyms'
 import { parseExonyms } from './exonyms'
 import { placeKey } from './placeKey'
@@ -62,15 +59,9 @@ describe('choosing a name', () => {
     expect(displayName([alt('Свердловская Область')], 'ru', { region: true })).toBe('Свердловская область')
     expect(displayName([alt('Свердловск'), alt('Екатеринбург')], 'ru')).toBe('Екатеринбург') // never the Soviet name
     expect(displayName([alt('Paris')], 'ru')).toBeUndefined() // not its script
-  })
-
-  it('writes Persian letters, prefers a plain spelling and the town over its province', () => {
-    expect(persianForm('كاشان')).toBe('کاشان')
-    expect(persianForm('تِهران')).toBe('تهران')
-    expect(displayName([alt('استان کرمانشاه'), alt('کرمانشاه')], 'fa')).toBe('کرمانشاه')
-    expect(displayName([alt('سِنَّ'), alt('سنندج')], 'fa')).toBe('سنندج') // not سن, the vowel marks stripped
-    expect(displayName([alt('استان تهران')], 'fa', { region: true })).toBe('تهران')
-    expect(cleanName('يزد', 'fa')).toBe('یزد')
+    // A script table takes a name with its settlement type only if the place has no other.
+    expect(displayName([alt('город Тверь'), alt('Тверь')], 'ru')).toBe('Тверь')
+    expect(displayName([alt('город Тверь')], 'ru')).toBe('Город Тверь')
   })
 
   it('drops a Vietnamese class noun, and abroad takes only a Vietnamese name', () => {
@@ -100,10 +91,10 @@ describe('choosing a name', () => {
 
   it('writes a region’s own label apart from its where-line name, and a Vietnamese one as a Vietnamese map labels it', () => {
     const t: DisplayTable = new Map()
-    addDisplay(t, { english: ['Qom Province'], cc: 'IR', region: true, pop: 2 }, 'قم')
-    addDisplay(t, { english: ['Qom Province'], cc: 'IR', region: false, pop: 2 }, RULES.fa.regionLabel!({ shown: 'قم', cc: 'IR', english: ['Qom Province'], alts: [] })!, { forced: true, label: true })
-    expect(serializeDisplay(t, false)).toBe('IR:*Qom Province=قم;#Qom Province=استان قم')
     const vi = (shown: string, cc: string, english: string[]) => RULES.vi.regionLabel!({ shown, cc, english, alts: [] })
+    addDisplay(t, { english: ['Thanh Hóa Province'], cc: 'VN', region: true, pop: 2 }, 'Thanh Hóa')
+    addDisplay(t, { english: ['Thanh Hóa Province'], cc: 'VN', region: false, pop: 2 }, vi('Thanh Hóa', 'VN', ['Thanh Hóa Province'])!, { forced: true, label: true })
+    expect(serializeDisplay(t, false)).toBe('VN:*Thanh Hóa Province=Thanh Hóa;#Thanh Hóa Province=Tỉnh Thanh Hóa')
     expect([vi('Thanh Hóa', 'VN', ['Thanh Hóa Province']), vi('Hải Phòng', 'VN', ['Hai Phong']), vi('Thượng Hải', 'CN', ['Shanghai', 'Shanghai Municipality'])]).toEqual([
       'Tỉnh Thanh Hóa',
       'Thành phố Hải Phòng',
@@ -152,16 +143,6 @@ describe('choosing a name', () => {
   })
 
   it('cleans each language’s forms (native review, 2026-11-22)', () => {
-    // Persian: the town of GeoNames' "City، Region", no direction marks, half-spaces where the parts join.
-    expect(cleanName('فیلادلفیا، پنسیلوانیا', 'fa')).toBe('فیلادلفیا')
-    expect(cleanName('پوئبلا٬ پوئبلا', 'fa')).toBe('پوئبلا')
-    expect(cleanName('گیلان\u200e', 'fa')).toBe('گیلان')
-    expect(cleanName('خرم آباد', 'fa')).toBe('خرم\u200cآباد')
-    expect(cleanName('نظر آباد', 'fa')).toBe('نظرآباد') // ر never joins: one word
-    expect(cleanName('ناحیه های تابع جمهوری', 'fa')).toBe('ناحیه\u200cهای تابع جمهوری')
-    expect(cleanName('خانآباد', 'fa')).toBe('خان\u200cآباد')
-    expect(cleanName('فرودگاه بین المللی بندرعباس', 'fa')).toBe('فرودگاه بین\u200cالمللی بندرعباس')
-    expect(displayName([alt('پاروں')], 'fa')).toBeUndefined() // an Urdu letter
     // Cyrillic class words in lower case, and no qualifier; Italian's apostrophe; Vietnamese Đ.
     expect(cleanName('Тихий Океан', 'ru')).toBe('Тихий океан')
     expect(cleanName('Ла-Манш (пролив)', 'ru')).toBe('Ла-Манш')
@@ -228,8 +209,8 @@ describe('building a table', () => {
 })
 
 /** The committed tables, compressed as a browser fetches them (gzip). */
-const TABLES = { de, it: it_, uk, ru, vi, fa, hu }
-const NAMESPACES = { de: deNs, it: itNs, uk: ukNs, ru: ruNs, vi: viNs, fa: faNs, hu: huNs }
+const TABLES = { de, it: it_, uk, ru, vi, hu }
+const NAMESPACES = { de: deNs, it: itNs, uk: ukNs, ru: ruNs, vi: viNs, hu: huNs }
 const gzip = async (s: string) => (await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()).byteLength
 
 describe('the generated tables', () => {
@@ -286,8 +267,6 @@ describe('the generated tables', () => {
       'Biển Đông',
     ])
     expect(vi).toContain('~Ho Chi Minh City=Sài Gòn') // a search name, never shown
-    expect([name(fa, 'IR', 'tehran'), name(fa, 'IR', 'isfahan'), name(fa, 'RU', 'moscow'), name(fa, '', 'persian gulf')]).toEqual(['تهران', 'اصفهان', 'مسکو', 'خلیج فارس'])
-    expect(fa).not.toMatch(/[يك]/) // Persian letters, not Arabic ones
     // Hungarian (hu.md §8.3, §8.4): its own names next door, Kijev, the seas, and Hungary's counties as vármegye.
     expect([name(hu, 'AT', 'vienna'), name(hu, 'RO', 'cluj napoca'), name(hu, 'SK', 'bratislava'), name(hu, 'RS', 'subotica'), name(hu, 'UA', 'uzhhorod')]).toEqual([
       'Bécs',
@@ -354,14 +333,12 @@ describe('the generated tables', () => {
       'Тихий океан',
     ])
     expect([name(vi, '', 'xisha islands paracel islands'), name(vi, 'VN', 'thua thien hue province', true), name(vi, 'UA', 'kyiv')]).toEqual(['Quần đảo Hoàng Sa', 'Huế', undefined])
-    expect([name(fa, 'UA', 'lviv'), name(fa, 'IR', 'gilan province', true), name(fa, 'IR', 'qods')]).toEqual(['لویو', 'گیلان', 'شهر قدس'])
     // And what a second pass over it found (a class noun cut with its article, a bare oblast in a where line, the
-    // city's own region, Iran's provinces as OpenStreetMap writes them, a district, a key two cities share).
-    expect([name(it_, 'PL', 'lesser poland', true), name(de, 'UA', 'luhansk', true), name(ru, 'RU', 'moscow', true), name(fa, 'IR', 'gilan', true)]).toEqual([
+    // city's own region, a district, a key two cities share).
+    expect([name(it_, 'PL', 'lesser poland', true), name(de, 'UA', 'luhansk', true), name(ru, 'RU', 'moscow', true)]).toEqual([
       'Piccola Polonia',
       'Oblast Luhansk',
       'Москва',
-      'گیلان',
     ])
     expect([name(uk, 'UA', 'obolon'), name(vi, 'CN', 'taishan'), name(de, '', 'bay of biscay')]).toEqual(['Оболонь', undefined, 'Golf von Biskaya'])
     // A landmark a town shares is a landmark's name only.
@@ -383,12 +360,11 @@ describe('the generated tables', () => {
       ['Gaza', 'Dải Gaza', 'Bờ Tây'],
       ['Crimea', 'Crimea', 'Crimea'],
     ])
-    expect([zones(de), zones(it_), zones(uk), zones(ru), zones(fa), zones(hu)]).toEqual([
+    expect([zones(de), zones(it_), zones(uk), zones(ru), zones(hu)]).toEqual([
       ['Gaza', 'Gazastreifen', 'Westjordanland'],
       ['Gaza', 'Striscia di Gaza', 'Cisgiordania'],
       ['Газа', 'Сектор Гази', 'Західний берег'],
       ['Газа', 'Сектор Газа', 'Западный берег реки Иордан'],
-      ['غزه', 'نوار غزه', 'کرانه باختری'],
       ['Gáza', 'Gázai övezet', 'Ciszjordánia'],
     ])
     for (const [src, krim] of [
@@ -396,7 +372,6 @@ describe('the generated tables', () => {
       [it_, 'Crimea'],
       [uk, 'Автономна Республіка Крим'],
       [ru, 'Крым'],
-      [fa, 'کریمه'],
       [hu, 'Krím'],
     ])
       expect(crimea(src)).toEqual([krim, krim, krim])
@@ -425,17 +400,5 @@ describe('the generated tables', () => {
     expect(t.towns.get('VN|hanoi')).toBe(region('Thành phố Hà Nội'))
     // A region's own label is unchanged: a province's is Tỉnh, a city's Thành phố.
     expect([t.labels.get('VN|khanh hoa'), t.labels.get('VN|hanoi')]).toEqual(['Tỉnh Khánh Hòa', 'Thành phố Hà Nội'])
-  })
-
-  it('write Persian as fa.md §6.1 does: the ezafe’s hamza on a final ه only, one ئ, its letters, half-spaces', () => {
-    const t = parseExonyms(fa)
-    const names = [t.towns, t.regions, t.features, t.labels].flatMap((m) => [...m.values()])
-    const malformed = /[^ه]\u0654|\u0654(?![\s\u200c]|$)|ئئ|[يكىة]|\p{Script=Latin}|بین الملل/u
-    expect(names.filter((n) => malformed.test(n))).toEqual([])
-    // The Afghan airports GeoNames names میدانٔ هوائئ کندهار and میدانٔ هوائیٔ کابل (pre-ship review, 2026-11-22).
-    expect([t.towns.get('AF|kandahar airport'), t.towns.get('AF|hamid karzai international airport')]).toEqual([
-      'فرودگاه قندهار',
-      'فرودگاه بین\u200cالمللی کابل',
-    ])
   })
 })

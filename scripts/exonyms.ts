@@ -1,23 +1,23 @@
 /**
  * How scripts/build-exonyms.ts chooses the names in the generated display tables (src/i18n/<locale>/exonyms.gen.ts,
- * read by src/imagery/exonyms.ts): the name a German, Italian, Ukrainian, Russian, Vietnamese, Persian or Hungarian
- * map gives a place that the data (GeoNames, and the geocoders asked in English) names in English: München, Mosca,
- * Київ, Москва, Hà Nội, تهران, Bécs.
+ * read by src/imagery/exonyms.ts): the name a German, Italian, Ukrainian, Russian, Vietnamese or Hungarian map gives a
+ * place that the data (GeoNames, and the geocoders asked in English) names in English: München, Mosca, Київ, Москва,
+ * Hà Nội, Bécs.
  *
  * Why these rules:
  *  - Every name ships in its language's table, a chunk of its own, and must earn its bytes (owner rule: costs nothing,
  *    stays fast). A Latin-script language writes only the names that differ from the English (München, not Berlin);
- *    Cyrillic and Persian write every name, so their tables cover fewer places (RULES: the large towns
- *    everywhere, more at home, every first-level region at home), sized to stay under 20 kB compressed
+ *    a language in another script (Cyrillic) writes every name, so its table covers fewer places (RULES: the large
+ *    towns everywhere, more at home, every first-level region at home), sized to stay under 20 kB compressed
  *    (src/imagery/exonymTables.test.ts: a table is a chunk of its own, fetched at idle after the landing, never on the
  *    first screen).
  *  - GeoNames marks few names preferred (Mailand, Londra and Київ are not), and lists historic, colloquial, inflected
- *    and administrative forms beside the name itself (Ленинград, Питер, Киевом, استان کرمانشاه, Thành phố Nam Định). So
- *    pickName takes the preferred name, else the first plain one, else a short one; never a historic or colloquial one;
- *    only in the language's script; and never a form `penalty` marks while a plain one exists.
- *  - The data is not always right for a reader (Delhi's Persian name is Old Delhi's, Kyiv's first German one is Kiew):
- *    OVERRIDES fixes a name by GeoNames id or first-level code, and is the only place a name is written by hand. A
- *    wrong name is fixed there, then the tables are generated again.
+ *    and administrative forms beside the name itself (Ленинград, Питер, Киевом, Thành phố Nam Định). So pickName takes
+ *    the preferred name, else the first plain one, else a short one; never a historic or colloquial one; only in the
+ *    language's script; and never a form `penalty` marks while a plain one exists.
+ *  - The data is not always right for a reader (Kyiv's first German name is Kiew): OVERRIDES fixes a name by GeoNames
+ *    id or first-level code, and is the only place a name is written by hand. A wrong name is fixed there, then the
+ *    tables are generated again.
  *  - A name is the same place's in every language, so one town is one row in the usage stats: a table only displays,
  *    and adds search names (ALIASES: Sài Gòn) that find the place without ever being shown.
  *
@@ -36,16 +36,11 @@ export interface AltName {
 }
 
 /** The languages that get a generated table. */
-export const LANGS = ['de', 'it', 'uk', 'ru', 'vi', 'fa', 'hu'] as const
+export const LANGS = ['de', 'it', 'uk', 'ru', 'vi', 'hu'] as const
 export type Lang = (typeof LANGS)[number]
 
 const LATIN_NAME = /^[\p{Script=Latin}\p{M}\p{N}][\p{Script=Latin}\p{M}\p{N} .,'’()/-]*$/u
 const CYRILLIC_NAME = /^[\p{Script=Cyrillic}\p{M}\p{N}][\p{Script=Cyrillic}\p{M}\p{N} .,'’ʼ()-]*$/u
-/**
- * Persian letters, marks and the zero-width non-joiner Persian writes inside words (U+200C); not Urdu's own letters
- * (ں ہ ے ٹ ڈ ڑ: GeoNames gives a few Afghan towns their Urdu or Pashto spelling).
- */
-const PERSIAN_NAME = /^(?![^]*[ںہےۓٹڈڑ])[\p{Script=Arabic}\p{M}][\p{Script=Arabic}\p{M}\u200c ()-]*$/u
 
 /** How a language's table is built. */
 export interface Rules {
@@ -66,7 +61,7 @@ export interface Rules {
   near?: { countries: readonly string[]; minPop: number }
   /**
    * First-level regions named: every one at home, and abroad the regions of the countries listed (or all), and any
-   * other that OVERRIDES names by its code (Crimea in Persian)
+   * other that OVERRIDES names by its code (Xinjiang in Hungarian: Hszincsiang)
    */
   regionsAbroad: 'all' | readonly string[]
   /** How many of the best-known seas, oceans, gulfs and straits get their names (countryless) */
@@ -107,8 +102,8 @@ export interface Rules {
    */
   searchAs?: { lang: Lang; minPop: number }
   /**
-   * The label of a region named like a town of its country, apart from its where-line name (a search lists both: قم
-   * and استان قم, Thanh Hóa and Tỉnh Thanh Hóa); undefined to leave the two alike.
+   * The label of a region named like a town of its country, apart from its where-line name (a search lists both: Thanh
+   * Hóa and Tỉnh Thanh Hóa); undefined to leave the two alike.
    */
   regionLabel?: (region: { shown: string; cc: string; english: readonly string[]; alts: readonly AltName[] | undefined }) => string | undefined
 }
@@ -158,12 +153,12 @@ const SCRIPT_ABROAD = (t: TownFacts) =>
  * those of 5,000, but only where its names are the ones in use: HUNGARIAN_NAMED), the known towns abroad
  * (LATIN_ABROAD) and the regions of the countries its readers know, in a few kB. A table in another script
  * writes every name it has, at ~12 bytes compressed a name, so it names what its readers search: the capitals and the
- * large, widely known towns abroad (SCRIPT_ABROAD, ~400, and by id the ones the thresholds miss: Милан, کربلا), every
- * region at home and the regions of a few large countries (the US states, the UK's nations), the home countries'
- * towns down to a size that fits (Russia's, Belarus's, Kazakhstan's and Kyrgyzstan's of 100,000+; Ukraine's of
- * 10,000+, as docs/i18n/uk.md §4.3 asks; Iran's, Afghanistan's and Tajikistan's of 50,000+) and every regional seat
- * there, Ukraine's towns of 100,000+ in Russian, the neighbours' large towns, the curated landmarks GeoNames knows and
- * the well-known seas. The native review (2026-11-22) set the regions abroad and the towns added by id.
+ * large, widely known towns abroad (SCRIPT_ABROAD, ~400, and by id the ones the thresholds miss: Милан), every region
+ * at home and the regions of a few large countries (the US states, the UK's nations), the home countries' towns down
+ * to a size that fits (Russia's, Belarus's, Kazakhstan's and Kyrgyzstan's of 100,000+; Ukraine's of 10,000+, as
+ * docs/i18n/uk.md §4.3 asks) and every regional seat there, Ukraine's towns of 100,000+ in Russian, the neighbours'
+ * large towns, the curated landmarks GeoNames knows and the well-known seas. The native review (2026-11-22) set the
+ * regions abroad and the towns added by id.
  */
 /**
  * Vietnamese: a province's label (Tỉnh Thanh Hóa), a centrally governed city's (Thành phố Hải Phòng, and China's
@@ -280,19 +275,6 @@ export const RULES: Record<Lang, Rules> = {
     regionLabel: VIETNAMESE_REGION,
     regionForms: VIETNAMESE_FORMS,
   },
-  fa: {
-    script: PERSIAN_NAME,
-    latin: false,
-    home: ['IR', 'AF', 'TJ'],
-    abroad: SCRIPT_ABROAD,
-    homeMinPop: 50_000,
-    regionsAbroad: ['US', 'GB', 'CA', 'DE', 'IQ', 'PS'],
-    waters: 45,
-    include: ['94824', '98860', '99532', '95446', '1216265', '1217662'],
-    homeFeatures: 40,
-    // A province named like its capital: استان قم (Iran), ولایت هرات (Afghanistan); bare in a where line.
-    regionLabel: ({ shown, cc }) => (cc === 'IR' ? `استان ${shown}` : cc === 'AF' ? `ولایت ${shown}` : undefined),
-  },
   hu: {
     script: LATIN_NAME,
     latin: true,
@@ -343,15 +325,14 @@ const NEVER = new Set(
 )
 
 /**
- * Administrative forms that are not the place's name, per language: a province or county prefix on a Persian town
- * (استان کرمانشاه for Kermanshah), a Russian or Ukrainian settlement type; in a Latin table, the class noun before a
- * name (Thành phố Nam Định, Provinz Nghe An, Provincia di Teheran), which is dropped, so that what is left is the
- * language's own name for the place or nothing new. A script table takes a name with one only if the place has no
- * other (and a region's is its usual form: استان تهران). Italian's longer articles are tried first: voivodato della
- * Piccola Polonia is Piccola Polonia, not la Piccola Polonia.
+ * Administrative forms that are not the place's name, per language: a Russian or Ukrainian settlement type (город,
+ * село); in a Latin table, the class noun before a name (Thành phố Nam Định, Provinz Nghe An, Provincia di Teheran),
+ * which is dropped, so that what is left is the language's own name for the place or nothing new. A script table takes
+ * a name with one only if the place has no other (and a region's is its usual form: місто Київ, the city that is a
+ * region of its own). Italian's longer articles are tried first: voivodato della Piccola Polonia is Piccola Polonia,
+ * not la Piccola Polonia.
  */
 export const ADMIN_FORMS: Partial<Record<Lang, RegExp>> = {
-  fa: /^(استان|شهرستان|شهرک|شهرك|شهر|بخش|دهستان|روستای|منطقه|ناحیه|بندر) /u,
   ru: /^(город|посёлок|поселок|село|деревня|станица|пгт|аул) /iu,
   uk: /^(місто|селище|село) /iu,
   vi: /^(thành phố|tp\.?|thị xã|thị trấn|tỉnh|huyện|quận|xã|phường) /iu,
@@ -369,12 +350,6 @@ export function stripAdmin(name: string, lang: Lang): string {
   const bare = name.replace(admin, '').trim()
   return /^(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)( |$)/iu.test(bare) ? name : bare
 }
-
-/**
- * A Persian region is named bare in a where line, as an Iranian or Afghan address writes it (کرج، البرز، ایران):
- * GeoNames writes some with استان (province) or ولایت (Afghan province) and some without.
- */
-const PERSIAN_REGION = /^(استان|ولایت) /u
 
 /**
  * Names a language never takes for a place abroad: in Italian, a scholarly transliteration of a Cyrillic name (Iževsk,
@@ -432,43 +407,17 @@ const FEATURE_CLASS = /^((lake|castle|palace|island|isle|mount|mountains|glacier
 /** The English class words around a place's name in the data (Nghệ An Province, Kyiv City, Moscow Oblast). */
 const ENGLISH_CLASS = /^((province|city|region|district|oblast|governorate|prefecture|state|municipality|county|division|krai|kray|republic|voivodeship|autonomous|okrug|territory|of|the) ?)+$/
 
-/** Persian writes Persian letters: Arabic ي and ك become ی and ک, the tatweel goes, and the vowel marks too. */
-export function persianForm(s: string): string {
-  return s
-    .replace(/[يى]/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/ـ/g, '')
-    .replace(/[\u064b-\u0652\u0670]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
 /** Ukrainian writes its apostrophe as ’ (U+2019): the faces cannot draw ʼ (U+02BC), and ' is a typewriter's. */
 const ukApostrophe = (s: string) => s.replace(/['ʼ]/g, '’')
 
 /**
- * Persian joins a word's parts with the zero-width non-joiner, never a space (fa.md §6.1): GeoNames writes خرم آباد,
- * خمینی شهر, ناحیه های and بین المللی (an airport's "international") for خرم‌آباد, خمینی‌شهر, ناحیه‌های and
- * بین‌المللی, and خانآباد with آ joined on. After a letter that never joins the next, the parts are simply one word
- * (نظرآباد, فولادشهر).
- */
-const persianJoins = (s: string) =>
-  s
-    .replace(/([اأدذرزژو]) (آباد|شهر)(?= |$)/gu, '$1$2')
-    .replace(/(\S) (آباد|شهر|ها|های)(?= |$)/gu, '$1\u200c$2')
-    .replace(/(^| )بین (?=الملل)/gu, '$1بین\u200c')
-    .replace(/([بپتثجچحخسشصضطظعغفقکگلمنهی])آ/gu, '$1\u200cآ')
-
-/**
- * A name as the language's table writes it: Unicode normalization, Persian letter forms and half-spaces, with no
- * direction marks and only the town's part of GeoNames' "City، Region" form (فیلادلفیا، پنسیلوانیا), the Cyrillic
- * apostrophe, no stress marks (GeoNames marks the stress on a few names), a class word in lower case as Russian and
- * Ukrainian write it (GeoNames writes «Свердловская Область», «Тихий Океан»), Italian's typographic apostrophe
- * (Francoforte sull’Oder, it.md), and Vietnamese Đ where GeoNames writes the Icelandic Ð (Ðà Lạt).
+ * A name as the language's table writes it: Unicode normalization, the Cyrillic apostrophe, no stress marks (GeoNames
+ * marks the stress on a few names), a class word in lower case as Russian and Ukrainian write it (GeoNames writes
+ * «Свердловская Область», «Тихий Океан»), Italian's typographic apostrophe (Francoforte sull’Oder, it.md), and
+ * Vietnamese Đ where GeoNames writes the Icelandic Ð (Ðà Lạt).
  */
 export function cleanName(name: string, lang: Lang): string {
   const s = name.normalize('NFC').trim()
-  if (lang === 'fa') return persianJoins(persianForm(s.replace(/[\u200e\u200f\u202a-\u202e]/g, '').split(/\s*[،٬]\s*/)[0]))
   if (lang === 'uk' || lang === 'ru')
     return ukApostrophe(s)
       .replace(/[\u0300\u0301]/g, '')
@@ -491,13 +440,10 @@ function placeForm(name: string, lang: Lang, { home, region }: { home: boolean; 
   return name
 }
 
-/** Has the name vowel marks (Persian harakat), so a plain spelling should be preferred? */
-const VOCALIZED = /[\u064b-\u0652\u0670]/
-
 /**
  * A language's name for a place among its alternate names in that language: the preferred one, else the first that
  * is neither short nor flagged, else a short one; never a historic or colloquial name, and only one `ok` accepts.
- * A name `penalty` marks (an administrative form, a vocalized spelling) is taken only if nothing else is left.
+ * A name `penalty` marks (an administrative form) is taken only if nothing else is left.
  * `region`: a first-level region in a Latin table, whose short name is its usual one (Bayern, Tessin), not an
  * abbreviation (a Russian region's short name drops its class word: Челябинская).
  */
@@ -528,13 +474,9 @@ export function displayName(
 ): string | undefined {
   const rules = RULES[lang]
   const admin = ADMIN_FORMS[lang]
-  // A vocalized spelling (Persian vowel marks: س\u0650ن\u064e\u0651) is a dictionary's, not a map's: taken only if nothing plain is left,
-  // and judged before cleanName strips the marks (سن\u0651 without them is another word).
-  const plain = (alts ?? []).filter((a) => !VOCALIZED.test(a.name))
-  const cleaned = (plain.some((a) => !a.historic && !a.colloquial) ? plain : (alts ?? [])).map((a) => ({ ...a, name: placeForm(cleanName(a.name, lang), lang, { home, region }) }))
+  const cleaned = (alts ?? []).map((a) => ({ ...a, name: placeForm(cleanName(a.name, lang), lang, { home, region }) }))
   let usable = cleaned
   if (rules.latin && admin) usable = usable.map((a) => ({ ...a, name: stripAdmin(a.name, lang) }))
-  if (lang === 'fa' && region) usable = usable.map((a) => ({ ...a, name: a.name.replace(PERSIAN_REGION, '') }))
   const foreign = home ? undefined : FOREIGN_FORM[lang]
   const letters = home ? undefined : FOREIGN_LETTERS[lang]
   const theData = new Set(english.map(placeKey))
@@ -2045,232 +1987,6 @@ export const OVERRIDES: Record<Lang, Record<string, string>> = {
     'UA:*Republic of Crimea': 'Crimea',
   },
   /**
-   * Persian: Delhi is دهلی (GeoNames' first Persian name for it is Old Delhi), Gorgan گرگان; the Persian Gulf is
-   * خلیج فارس wherever the data names it, by either name (fa.md §8.4: never any other name).
-   */
-  fa: {
-    1273294: 'دهلی',
-    132892: 'گرگان',
-    ':Persian Gulf': 'خلیج فارس',
-    ':Arabian Gulf': 'خلیج فارس',
-    'SA:Mecca': 'مکه',
-    'CL:Moai': 'موآی',
-    /**
-     * Iranian towns GeoNames names in Persian by something else: a quarantine, a construction site, a castle, a former
-     * name (قرنطینۀ کمال آباد, محل احداث شهرک مسکونی پرند, قلعۀ مریوان, اشرف), or misspelt (امروجان for Borujen).
-     */
-    'IR:Kamālshahr': 'کمال\u200cشهر',
-    'IR:Marīvān': 'مریوان',
-    'IR:Shahr-e Ṣadrā': 'صدرا',
-    'IR:Pardīs': 'پردیس',
-    'IR:Parand': 'پرند',
-    'IR:Behshahr': 'بهشهر',
-    'IR:Bāqershahr': 'باقرشهر',
-    'IR:Meshkīn Dasht': 'مشکین\u200cدشت',
-    'IR:Ṣāleḥīeh': 'صالحیه',
-    'IR:Borūjen': 'بروجن',
-    'IR:Dehdasht': 'دهدشت',
-    'IR:Şabbāshahr': 'صباشهر',
-    'IR:Borāzjān': 'برازجان',
-    'IR:Mehestan': 'مهستان',
-    'IR:Tūyserkān': 'تویسرکان',
-    'IR:Būmahen': 'بومهن',
-    'AF:Ghazni': 'غزنی',
-    /**
-     * Native review (2026-11-22). Lviv by its Ukrainian-based name (fa.md §8.9), Bombay and Casablanca as Persian
-     * writes them, Shahr-e Qods by its full name (bare قدس reads as Jerusalem), Iranian towns by their official
-     * spellings and half-spaces, Afghan and Tajik names in Dari and Tajik Persian, misspelt or cut capitals
-     * (مونته‌ویدئ), and the capitals and cities Persian readers know that GeoNames has no Persian name for, or the
-     * thresholds miss.
-     */
-    702550: 'لویو',
-    1275339: 'بمبئی',
-    2553604: 'کازابلانکا',
-    120292: 'شهر قدس',
-    115770: 'شهرکرد',
-    143122: 'آران و بیدگل',
-    144038: 'علی‌آباد کتول',
-    8521444: 'بندر امام خمینی',
-    141653: 'بندر ترکمن',
-    136014: 'دوگنبدان',
-    13405749: 'نسیم‌شهر',
-    13562246: 'باغستان',
-    143073: 'اردکان',
-    'IR:Shahr-e Bābak': 'شهربابک',
-    'AF.24': 'کندز',
-    1147540: 'بغلان',
-    'AF.39': 'ارزگان',
-    'TJ.01': 'کوهستان بدخشان',
-    1221194: 'کولاب',
-    1790630: 'شی‌آن',
-    2935022: 'درسدن',
-    3441575: 'مونته‌ویدئو',
-    3060972: 'براتیسلاوا',
-    3378644: 'جورج‌تاون',
-    71137: 'صنعا',
-    1835329: 'دائگو',
-    1819729: 'هنگ‌کنگ',
-    'PK:K2': '',
-    'US:Central Park': 'سنترال پارک',
-    'OM:Strait of Hormuz': 'تنگهٔ هرمز',
-    'US:Statue of Liberty': 'مجسمهٔ آزادی',
-    'US:Silicon Valley': 'درهٔ سیلیکون',
-    'US:Lake Tahoe': 'دریاچهٔ تاهو',
-    'AU:Sydney Opera House': 'خانهٔ اپرای سیدنی',
-    'KZ:Aral Sea': 'دریاچهٔ آرال',
-    'IO:Diego Garcia': 'جزیرهٔ دیه‌گو گارسیا',
-    'US:Half Dome': 'هاف دوم',
-    'FR:Charles de Gaulle Airport': 'فرودگاه شارل دوگل',
-    'US:LAX': 'فرودگاه بین‌المللی لس‌آنجلس',
-    706483: 'خارکیف',
-    709930: 'دنیپرو',
-    4140963: 'واشینگتن',
-    1261481: 'دهلی نو',
-    1668341: 'تایپه',
-    2618425: 'کپنهاگ',
-    792680: 'بلگراد',
-    285787: 'شهر کویت',
-    1526273: 'آستانه',
-    618426: 'کیشیناو',
-    1282027: 'ماله',
-    3492908: 'سانتو دومینگو',
-    2422465: 'کوناکری',
-    6611854: 'نیپیداو',
-    2993458: 'موناکو',
-    6691831: 'واتیکان',
-    3041563: 'آندورا لا ولا',
-    3042030: 'فادوتس',
-    3374036: 'بریج‌تاون',
-    426272: 'گیتگا',
-    1566083: 'شهر هوشی‌مین',
-    3173435: 'میلان',
-    1853909: 'اوساکا',
-    1848354: 'یوکوهاما',
-    311046: 'ازمیر',
-    360995: 'جیزه',
-    6173331: 'ونکوور',
-    3164603: 'ونیز',
-    1167528: 'کویته',
-    1166993: 'راولپندی',
-    1179400: 'فیصل‌آباد',
-    ':Caspian Sea': 'دریای خزر',
-    ':Gulf of Oman': 'دریای عمان',
-    ':Pacific Ocean': 'اقیانوس آرام',
-    'AF:Mehtar Lām': 'مهترلام',
-    'AF:Aībak': 'ایبک',
-    'AF:Tarinkot': 'ترینکوت',
-    /**
-     * Second pass over the native review (2026-11-22): Omsk and Los Angeles as Persian writes them (one spelling for
-     * the city and its airport), the capital and the large cities GeoNames has no Persian name for (Port Vila, Nagoya,
-     * Surat, Kano, Xiamen, Diyarbakır), Crimea, and Washington, D.C. as the curated places write it.
-     */
-    'RU:Omsk': 'اومسک',
-    'US:Los Angeles': 'لس\u200cآنجلس',
-    'VU:Port-Vila': 'پورت ویلا',
-    'JP:Nagoya': 'ناگویا',
-    'IN:Surat': 'سورت',
-    'NG:Kano': 'کانو',
-    'CN:Xiamen': 'شیامن',
-    'TR:Diyarbakır': 'دیاربکر',
-    'UA:*Crimea': 'کریمه',
-    'US:Washington, D.C.': 'واشینگتن دی\u200cسی',
-    /**
-     * Third review (2026-11-22). The war-zone places fa.md §8.2 lists: Gaza, the Gaza Strip, the West Bank and Gaza's
-     * towns, and Ukraine's cities in the news (Chernobyl is §8.9's own example); Iran's, Afghanistan's and Tajikistan's
-     * landmarks and features, which GeoNames names in Persian rarely or not at all; the seas Persian readers know;
-     * Bokhtar is Bactria's باختر, Almaty آلماتی (not Alma-Ata's), Shymkent شمکند, as Persian Wikipedia writes them; and
-     * the spellings the review corrected (تورینگن, ایلینوی, خاروغ, لشکرگاه, اوخوتسک, نووگورود, غازی‌آنتپ, the ezafe of
-     * تنگهٔ).
-     */
-    'PS:Gaza': 'غزه',
-    'PS.GZ': 'نوار غزه',
-    'PS.WE': 'کرانه باختری',
-    'PS:Rafaḩ': 'رفح',
-    'PS:Khān Yūnis': 'خان یونس',
-    701822: 'ماریوپل',
-    687700: 'زاپوریژیا',
-    706448: 'خرسون',
-    694423: 'سواستوپول',
-    693805: 'سیمفروپول',
-    'UA:Chernobyl': 'چرنوبیل',
-    'IR:Persepolis': 'تخت جمشید',
-    'IR:Pasargadae': 'پاسارگاد',
-    'IR:Mount Damavand': 'کوه دماوند',
-    'IR:Kish Island': 'جزیرهٔ کیش',
-    'IR:Qishm Island': 'جزیرهٔ قشم',
-    'IR:Azadi Square': 'میدان آزادی',
-    'IR:Azadi Stadium': 'ورزشگاه آزادی',
-    'IR:Borj-e Mīlād': 'برج میلاد',
-    'IR:Mehrabad International Airport': 'فرودگاه مهرآباد',
-    'IR:Naqsh-e Rustam': 'نقش رستم',
-    'IR:Mount Sabalan': 'سبلان',
-    'IR:Tochal Peak': 'توچال',
-    'IR:Zagros Mountains': 'زاگرس',
-    'IR:Alborz Mountains': 'البرز',
-    'IR:Daryā-ye ‘Omān': 'دریای عمان',
-    'AF:Hindu Kush': 'هندوکش',
-    'TJ:Pamir Mountains': 'پامیر',
-    ':Red Sea': 'دریای سرخ',
-    ':Arabian Sea': 'دریای عرب',
-    ':Gulf of Aden': 'خلیج عدن',
-    'TJ:Bokhtar': 'باختر',
-    'KZ:Almaty': 'آلماتی',
-    'KZ:Shymkent': 'شمکند',
-    'DE:*Thuringia': 'تورینگن',
-    'US:*Illinois': 'ایلینوی',
-    'DE:*Baden-Wurttemberg': 'بادن-وورتمبرگ',
-    'TJ:Khorugh': 'خاروغ',
-    'AF:Lashkar Gāh': 'لشکرگاه',
-    ':Sea of Okhotsk': 'دریای اوخوتسک',
-    'RU:Nizhniy Novgorod': 'نیژنی نووگورود',
-    'TR:Gaziantep': 'غازی‌آنتپ',
-    ':Strait of Gibraltar': 'تنگهٔ جبل‌الطارق',
-    'IR:Shahrak-e Pardīsān': 'پردیسان',
-    'IR:Nasīm Shahr': 'نسیم‌شهر',
-    'IR:Andīsheh': 'اندیشه',
-    1486209: 'یکاترینبورگ',
-    1176734: 'حیدرآباد',
-    365137: 'ام‌درمان',
-    1859171: 'کوبه',
-    1863967: 'فوکوئوکا',
-    'US:#New York': 'ایالت نیویورک',
-    'RU:Nizhny Novgorod': 'نیژنی نووگورود',
-    // The well-known towns at home under 50,000 people (ports, islands, resorts, Natanz; Rudaki's Panjakent).
-    'IR:Chabahar': 'چابهار',
-    'IR:Kish': 'کیش',
-    'IR:Qeshm': 'قشم',
-    'IR:Bandar-e Lengeh': 'بندر لنگه',
-    'IR:Ramsar': 'رامسر',
-    'IR:Babolsar': 'بابلسر',
-    'IR:Natanz': 'نطنز',
-    'IR:Damavand': 'دماوند',
-    'IR:Tabas': 'طبس',
-    'IR:Maku': 'ماکو',
-    'IR:Sarakhs': 'سرخس',
-    'IR:Astara': 'آستارا',
-    'IR:Nowshahr': 'نوشهر',
-    'IR:Tonekabon': 'تنکابن',
-    'IR:Garmsar': 'گرمسار',
-    'IR:Rudsar': 'رودسر',
-    'TJ:Panjakent': 'پنجکنت',
-    'TJ:Vahdat': 'وحدت',
-    'TJ:Tursunzoda': 'تورسون‌زاده',
-    'TJ:Hisor': 'حصار',
-    'AF:Pul-e Alam': 'پل علم',
-    'AF:Qala i Naw': 'قلعه نو',
-    'AF:Chaghcharan': 'چغچران',
-    /**
-     * Pre-ship review (2026-11-22): the two Afghan airports GeoNames names in malformed Dari (میدانٔ هوائئ کندهار: the
-     * ezafe's hamza on ن, a doubled ئ, and کندهار beside the table's قندهار), named as Iranian Persian names an
-     * airport, as the table's others are (فرودگاه مهرآباد); Kabul's by its city, as Persian reporting names it.
-     */
-    'AF:Kandahar Airport': 'فرودگاه قندهار',
-    'AF:Hamid Karzai International Airport': 'فرودگاه بین‌المللی کابل',
-    // And the geocoders' names for Crimea's region (fa.md §8.9: کریمه, with no qualifier; Photon's is the second).
-    'UA:*Autonomous Republic of Crimea': 'کریمه',
-    'UA:*Republic of Crimea': 'کریمه',
-  },
-  /**
    * Hungarian (docs/i18n/hu.md §4.3, §8.2–8.4). GeoNames has a Hungarian name for about one place in three of those
    * the table could name, and no flag tells a name in use from a medieval one, so the table was read whole against
    * hu.wikipedia's article titles (2026-11-29) and what is written here is what that reading changed: the name
@@ -3022,15 +2738,6 @@ export const ALIASES: Record<Lang, Record<string, readonly string[]>> = {
     // towns (Trường Sa, Hồ Nam) before the Spratlys.
     ':Spratly Islands': ['Trường Sa'],
     ':Xisha Islands(Paracel Islands)': ['Hoàng Sa'],
-  },
-  fa: {
-    703448: ['کیف'],
-    4140963: ['واشنگتن'],
-    745044: ['اسلامبول'],
-    611717: ['تبلیسی'],
-    281184: ['قدس', 'بیت‌المقدس'],
-    1526384: ['آلماآتی'],
-    'TJ:Bokhtar': ['بختر', 'بختار'],
   },
   /**
    * Hungarian: Kijiv for Kijev (hu.md §8.4), the old names readers still type for a place now shown by its own
