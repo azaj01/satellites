@@ -687,13 +687,15 @@ Countries come from the browser (`Intl.DisplayNames`) or the place-name table (�
 country after a disputed place. Where copy must name one: *ไครเมีย* with no country after it; Israel's "Judea and
 Samaria Area" is *เวสต์แบงก์*, no country after it; *อ่าวเปอร์เซีย*, *ทะเลญี่ปุ่น*, *ทะเลจีนใต้* (the Thai names);
 *ไต้หวัน*, *ฮ่องกง*, *มาเก๊า* by their own names; *เมียนมา* (the form Thai officially uses since 2022; *พม่า* is
-search-only); *เยรูซาเลม* with no country.
+search-only); *เยรูซาเลม* with no country typed by copy (a where line under it is the data's, as in every language).
 
 ### 8.4 Thailand's own sensitivities
 
 - **Borders with neighbours.** *ปราสาทพระวิหาร* (Preah Vihear), the temples on the Cambodian border (*ปราสาทตาเมือนธม,
   ปราสาทตาควาย*) and any border ground are named by their Thai name with no sentence saying whose they are; the where
   line is whatever the data gives, never edited by copy. The same for the maritime zones in the Gulf of Thailand.
+  (None of the three temples is in the offline list today, so the place-name table has no row for them: they show as
+  a geocoder names them. A row added later takes the Thai name, and the country stays the data's.)
 - **The monarchy and state institutions.** Royal places keep their official names in full (*พระบรมมหาราชวัง*); no
   joke, wordplay or "watched" pun is ever built on one, and no curated example or default place is a palace, a royal
   residence or a military site in Thailand.
