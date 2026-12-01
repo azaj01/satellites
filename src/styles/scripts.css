@@ -403,6 +403,14 @@
      12.4 px letters. Untracked, the Latin capitals and digits of a label then take the width the English ones do
      tracked at 10.5 px (a cell of 0.65 em against 0.73), so a row holds what it held. Phones keep 11 px (below). */
   --fs-label: 11.5px;
+  /* The results panel's headline at 34 px took three lines where English takes two («ใน 7 วันที่ผ่านมา ดาวเทียม 260 ดวง
+     เฝ้ามอง เชียงใหม่» at 1440 × 900), each 1.39 em tall: the panel's first screen lost its counts. At 30 px it is two. */
+  --fs-panel-h: 30px;
+  /* What a Thai first screen still holds over the English one at the heights it is fitted for (results.module.css
+     --hero-chrome): two headline lines at Thai's leading (+11 px) and the caption's and the counts' taller labels
+     (+9 px). The hero photo gives it, so the four counts end above the fold as English's do (measured at 1280 × 800
+     and 1440 × 900, 2026-12-01). */
+  --script-chrome: 20px;
   font-synthesis-style: none;
 }
 @media (max-width: 760px) {

@@ -26,9 +26,10 @@
   /*
    * R2R1: the summary's first screen, apart from the hero picture: the top bezel and readouts, the header, the
    * headline, the gallery's bar, the caption, the counts strip, 48 px of 02 / PASSES, and what is below the
-   * panel. The hero takes what is left (Gallery.module.css).
+   * panel. The hero takes what is left (Gallery.module.css). The constants are English's lines; a script whose
+   * lines are taller adds what it measured (--script-chrome, scripts.css), or its counts strip is cut at the fold.
    */
-  --hero-chrome: calc(2 * var(--bezel-inset) + var(--sheet-clear, 56px) + var(--below-panel) + 572px);
+  --hero-chrome: calc(2 * var(--bezel-inset) + var(--sheet-clear, 56px) + var(--below-panel) + 572px + var(--script-chrome, 0px));
 }
 
 /*
@@ -67,7 +68,7 @@
 /* Laptops up to 860 px tall (1280×800): no summary notch, a smaller headline and tighter counts (below) buy the photo room. */
 @media (min-width: 761px) and (orientation: landscape) and (max-height: 860px), (min-width: 1101px) and (max-height: 860px) {
   .vars {
-    --hero-chrome: calc(2 * var(--bezel-inset) + 2 * var(--sheet-clear, 56px) + 500px);
+    --hero-chrome: calc(2 * var(--bezel-inset) + 2 * var(--sheet-clear, 56px) + 500px + var(--script-chrome, 0px));
   }
 }
 /* …and on narrow ones a slightly narrower panel keeps ≥ 60 px per day in the strip. */
@@ -952,6 +953,10 @@
   .headlineMore {
     font-size: 20px;
     margin-top: 6px;
+  }
+  /* Thai's panel headline is 30 px for English's 34 (scripts.css): the same step down here. */
+  :root[data-script='thai'] .headline {
+    font-size: 25px;
   }
 }
 .moreProse {
