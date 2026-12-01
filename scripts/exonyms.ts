@@ -2784,6 +2784,9 @@ export const OVERRIDES: Record<Lang, Record<string, string>> = {
     'TH.40': 'กรุงเทพมหานคร',
     // The Persian Gulf by either of the data's names for it.
     ':Arabian Gulf': 'อ่าวเปอร์เซีย',
+    // The last read of the generated table (2026-12-01): two of GeoNames' names misspelt.
+    'US.NH': 'รัฐนิวแฮมป์เชียร์',
+    709717: 'โดเนตสก์',
     // Crimea one way under each of the geocoders' names for it, never a name that assigns it.
     'UA.11': 'ไครเมีย',
     'UA:*Autonomous Republic of Crimea': 'ไครเมีย',
@@ -2876,7 +2879,7 @@ export const OVERRIDES: Record<Lang, Record<string, string>> = {
     1655087: 'วังเวียง', // Vang Vieng
     1655199: 'ท่าแขก', // Thakhèk
     1654379: 'ปากเซ', // Pakse
-    1653316: 'สะหวันนะเขต', // Savannakhet
+    1653316: 'สุวรรณเขต', // Savannakhet
     1822214: 'เสียมราฐ', // Siem Reap
     1830194: 'ปอยเปต', // Paoy Paet
     1831112: 'กำปอด', // Kampot
@@ -3188,12 +3191,12 @@ export const OVERRIDES: Record<Lang, Record<string, string>> = {
     'OM:Strait of Hormuz': 'ช่องแคบฮอร์มุซ', // Strait of Hormuz
     'PK:K2': 'เขาเคทู', // K2
     'US:Denali': 'เขาเดนาลี', // Denali
-    'TZ:Mount Kilimanjaro': 'เขาคิลิมันจาโร', // Mount Kilimanjaro
+    'TZ:Mount Kilimanjaro': 'ยอดเขาคิลิมันจาโร', // Mount Kilimanjaro
     'US:Mount Rainier': 'ภูเขาเรเนียร์', // Mount Rainier
     'US:Mauna Kea': 'เมานาเคอา', // Mauna Kea
     'ID:Krakatoa': 'ภูเขาไฟกรากะตัว', // Krakatoa
     'PH:Mount Pinatubo': 'เขาปีนาตูโบ', // Mount Pinatubo
-    'IS:Eyjafjallajökull': 'เอย์ยาฟิยัตลาเยอคึตซ์', // Eyjafjallajökull
+    'IS:Eyjafjallajökull': 'เอยาฟยาตลาเยอคุตล์', // Eyjafjallajökull
     'US:Half Dome': 'ฮาล์ฟโดม', // Half Dome
     'US:Yosemite Valley': 'หุบเขาโยเซมิตี', // Yosemite Valley
     'US:Yellowstone': 'อุทยานแห่งชาติเยลโลว์สโตน', // Yellowstone
@@ -3511,6 +3514,7 @@ export const ALIASES: Record<Lang, Record<string, readonly string[]>> = {
     702550: ['ลวิว'], // Lviv
     703448: ['กือยิว'], // Kyiv
     709717: ['ดอแนตสก์'], // Donetsk
+    1653316: ['สะหวันนะเขต'], // Savannakhet, as Lao says it; the province is แขวงสุวรรณเขต
     4684888: ['ดัลลัส'], // Dallas
     5368361: ['ลอสแองเจลิส'], // Los Angeles
     5391811: ['ซานดิเอโก'], // San Diego
