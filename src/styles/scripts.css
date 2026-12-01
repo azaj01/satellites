@@ -332,17 +332,19 @@
   unicode-range: U+0E00-0E7F, U+200B-200D, U+25CC;
 }
 /* The same file for Thai words in mono slots (labels, chips, units), which Martian Mono cannot draw: full width, never
-   under 400, and larger than the label's size. Thai has no capitals, so a label cannot be set in them: its consonants
-   are 0.56 em against the 0.8 em Latin capitals of the same label, and the vowels and tone marks above them are a
-   fifth of an em. At 10.5 px they blur on a laptop's screen; enlarged, the consonants reach three quarters of the
-   capitals beside them and the marks read. Same URL, so it is not downloaded twice. */
+   under 400. Thai has no capitals, so a label cannot be set in them: its consonants are 0.56 em against the 0.8 em
+   Latin capitals of the same label, and the vowels and tone marks above them are a fifth of an em, so the label's
+   size itself is raised on a Thai page (--fs-label below). The face adds only 8%: a one-line label that cuts its
+   overflow is a box 1.42 to 1.5 em tall, and Thai's ink (1.03 em up, 0.27 em down) at 108% is the most that fits it
+   with the baseline where Martian Mono puts it; at 118% every stacked tone mark lost its top (measured in the photo
+   rows, the pass rows and the chips, 2026-12-01). Same URL, so it is not downloaded twice. */
 @font-face {
   font-family: 'Watched Thai Label';
   font-style: normal;
   font-display: swap;
   font-weight: 400 700;
   font-stretch: 100%;
-  size-adjust: 118%;
+  size-adjust: 108%;
   src: url('../assets/fonts/noto-sans-thai-wght400-700-wdth75-100.woff2') format('woff2');
   unicode-range: U+0E00-0E7F, U+200B-200D, U+25CC;
 }
@@ -357,7 +359,7 @@
   font-display: swap;
   font-weight: 400 700;
   font-stretch: 100%;
-  size-adjust: 118%;
+  size-adjust: 108%;
   ascent-override: 100%;
   descent-override: 20%;
   line-gap-override: 0%;
@@ -397,10 +399,15 @@
      marks of the tall letters (ป้ ฝี) sit over the neighbouring letter's edge, where tracking pulls them off. */
   --track-display: 0em;
   --track-label: 0em;
+  /* 10.5 px Thai is a smudge on a laptop's screen (its marks are 2 px): labels at 11.5 px, where the Thai face draws
+     12.4 px letters. Untracked, the Latin capitals and digits of a label then take the width the English ones do
+     tracked at 10.5 px (a cell of 0.65 em against 0.73), so a row holds what it held. Phones keep 11 px (below). */
+  --fs-label: 11.5px;
   font-synthesis-style: none;
 }
 @media (max-width: 760px) {
   :root[data-script='thai'] {
+    --fs-label: 11px;
     /* the phone hero's sizes are fixed (Landing.module.css): its last rule applies this to each line. A little larger
        than the desktop's, so three short Thai lines hold the sheet's width as the English ones do */
     --display-k: 0.84;
