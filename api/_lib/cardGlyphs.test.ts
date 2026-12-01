@@ -1,5 +1,5 @@
 /**
- * Every character a Latin, Cyrillic or Vietnamese card prints is in the card's bundled fonts. A character they lack sends
+ * Every character a Latin, Cyrillic, Vietnamese or Thai card prints is in the card's bundled fonts. One they lack sends
  * satori to Google Fonts for a subset (two requests, up to 4 s each) before the card renders, and the app's canvas draws
  * it in a system face; French's narrow no-break space did both (cardSpec.ts cardSpaces). Every language's card is drawn
  * here, and every card once more for a Vietnamese and a Russian place (Hà Nội's ộ, Королёв's ё: the brand faces lack
@@ -21,7 +21,7 @@ import { cardSvg } from './ogRender.js'
 
 afterEach(() => vi.unstubAllGlobals())
 
-const LOCALES: Locale[] = ['en', 'es', 'fr', 'de', 'pt-BR', 'it', 'nl', 'pl', 'tr', 'id', 'uk', 'ru', 'vi', 'hu']
+const LOCALES: Locale[] = ['en', 'es', 'fr', 'de', 'pt-BR', 'it', 'nl', 'pl', 'tr', 'id', 'uk', 'ru', 'vi', 'hu', 'th']
 const T = Date.UTC(2026, 10, 1, 16, 21)
 const pass = (verdict: CardInput['verdict'], extra: Partial<CardInput> = {}): CardInput => ({
   verdict,

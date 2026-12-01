@@ -100,7 +100,7 @@ function mono(locale: Locale, text: string, size: number, color: string, style: 
         ...style,
       },
     },
-    cardTracked(faces) ? shown : shown.split(' ').map((word) => h('span', null, word)),
+    cardTracked(faces) ? shown : shown.split(/[ \u00a0]/).map((word) => h('span', null, word)),
   )
 }
 
