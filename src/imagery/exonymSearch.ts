@@ -1,8 +1,8 @@
 /**
  * The search through a language's place names (src/imagery/exonyms.ts holds the display half): a query typed the way
- * the visitor's language writes a place (Москва, Ha Noi, Mailand) finds the place the offline list files under its
- * English name, so a Cyrillic query is answered offline instead of by Open-Meteo, and a Vietnamese one finds the
- * capital Hà Nội before a hamlet of that name.
+ * the visitor's language writes a place (Москва, Ha Noi, Mailand, กรุงเทพ) finds the place the offline list files under
+ * its English name, so a Cyrillic or Thai query is answered offline instead of by Open-Meteo, and a Vietnamese one
+ * finds the capital Hà Nội before a hamlet of that name.
  *
  * A chunk of its own, loaded with the table (exonyms.ts ensureExonyms) and only in a language that has one: English
  * downloads none of it. The table is indexed once, the first time a search reads it (~1,300 names: a scan per keystroke
@@ -22,6 +22,8 @@ export interface TypedName {
   compact: string
   /** The same with ä, ö, ü spelled ae, oe, ue, as they are typed without the letters (Koeln for Köln), if it has any */
   spelled?: string
+  /** A Thai name without the class noun it starts with (แคลิฟอร์เนีย for รัฐแคลิฟอร์เนีย: thaiBare), if it has one */
+  bare?: string
   /** The English name the offline list files the place under */
   english: string
   /** ISO country code, upper case ('' for no country) */
@@ -71,11 +73,21 @@ const LOOK_ALIKE: Record<string, string> = { a: 'а', c: 'с', e: 'е', i: 'и',
  * ы → и; є, э → е; ґ → г: харкив and Харків meet), and a Latin look-alike inside a Cyrillic word (Кривий Рiг with a
  * Latin i) as the Cyrillic letter. A mark that is no accent stays in its word (placeKey would cut the word at it).
  * Words stay apart by one space; TypedName.compact drops them too (Нью-Йорк, Нью Йорк).
+ *
+ * Thai is read as it is typed, not only as it is spelt: its tone marks, ์ and ็ go with the other diacritics (so
+ * เท็กซัส finds เทกซัส, and a tone mark typed before or after its vowel is the same word), a zero-width space or joiner
+ * an input method leaves in a word is dropped, sara am typed as nikhahit and sara aa is ำ, ๅ is า, two เ are แ, and
+ * ฯ ends a word like any punctuation (กรุงเทพฯ is กรุงเทพ, which starts กรุงเทพมหานคร).
  */
 export function typedKey(s: string): string {
   const folded = s
+    .replace(/[\u200b-\u200d\u2060\ufeff]/g, '')
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
+    .replace(/\u0e4d\u0e32/g, '\u0e33')
+    .replace(/\u0e45/g, '\u0e32')
+    .replace(/เเ/g, 'แ')
+    .replace(/ฯ/g, ' ')
     .toLowerCase()
     .replace(/[łøæœßđðþıħ]/g, (c) => SPELLED[c])
     .replace(/['’ʻʼ`]/g, '')
@@ -93,6 +105,20 @@ export function typedKey(s: string): string {
 function spelledOut(shown: string): string | undefined {
   if (!/[äöüÄÖÜ]/.test(shown.normalize('NFC'))) return undefined
   return typedKey(shown.normalize('NFC').replace(/[äöüÄÖÜ]/g, (c) => ({ ä: 'ae', ö: 'oe', ü: 'ue', Ä: 'Ae', Ö: 'Oe', Ü: 'Ue' })[c] ?? c)).replace(/ /g, '')
+}
+
+/**
+ * The class nouns Thai writes before a name with no space (รัฐแคลิฟอร์เนีย, มณฑลเสฉวน, จังหวัดเกียวโต, ทะเลอันดามัน,
+ * เกาะสมุย, ท่าอากาศยานสุวรรณภูมิ, หอไอเฟล): a reader types the name with or without one, and a search matches a name from
+ * its start, so the name is also indexed without it. The longer nouns first.
+ */
+const THAI_CLASS =
+  /^(เขตปกครองตนเอง|เขตบริหารพิเศษ|ดินแดนสหพันธ์|ดินแดนสหภาพ|ท่าอากาศยานนานาชาติ|ท่าอากาศยาน|อุทยานแห่งชาติ|มหาสมุทร|พระราชวัง|นครหลวง|ราชธานี|ทะเลสาบ|หมู่เกาะ|ช่องแคบ|ภูเขาไฟ|จังหวัด|ยอดเขา|ปราสาท|แม่น้ำ|น้ำตก|เขื่อน|สะพาน|มณฑล|แขวง|ทะเล|เกาะ|อ่าว|นคร|กรุง|รัฐ|ภาค|เขา|ดอย|วัด|หอ)(?=.{3})/u
+
+/** A Thai name without its class noun, typed (TypedName.bare); undefined if it starts with none. */
+function thaiBare(shown: string): string | undefined {
+  const bare = shown.normalize('NFC').replace(THAI_CLASS, '')
+  return bare === shown.normalize('NFC') ? undefined : typedKey(bare).replace(/ /g, '')
 }
 
 /** Every name of a table a search can find, shown or search-only (`~`), in the table's order. */
@@ -115,7 +141,7 @@ export function typedNames(src: string): TypedName[] {
         const shown = eq < 0 ? '' : body.slice(eq + 1)
         const words = typedKey(shown)
         if (words && placeKey(english))
-          typed.push({ shown, words, compact: words.replace(/ /g, ''), spelled: spelledOut(shown), english, cc, region, ...(feature ? { feature } : {}), rank: i + g * 1e4 })
+          typed.push({ shown, words, compact: words.replace(/ /g, ''), spelled: spelledOut(shown), bare: thaiBare(shown), english, cc, region, ...(feature ? { feature } : {}), rank: i + g * 1e4 })
       })
   })
   return typed
@@ -216,6 +242,9 @@ export function exonymSearch(
   const hits: { a: Alternate; tier: number; rank: number; name: string }[] = []
   for (const n of indexed.typed) {
     let tier = n.compact === q || n.spelled === q ? 0 : n.compact.startsWith(q) || n.spelled?.startsWith(q) ? 2 : -1
+    // A Thai name typed without its class noun is its later word: found, not exact (เชียงใหม่ is the city, and only
+    // then its airport).
+    if (tier < 0 && n.bare) tier = n.bare === q ? 1 : n.bare.startsWith(q) && [...q].length >= 3 ? 3 : -1
     if (tier < 0 && [...q].length >= 3) {
       const words = n.words.split(' ')
       for (let i = 1; i < words.length && tier < 0; i++) {
