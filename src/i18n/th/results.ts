@@ -233,7 +233,7 @@ const results: typeof en = {
     computing: 'กำลังคำนวณ',
     recent: 'ล่าสุด',
     // An ordinal as the guide writes one («ภาพที่ 3 จาก 27 ภาพ», §5.3), with no slash to read out.
-    position: (k: number, n: number) => `การโคจรผ่านครั้งที่ ${f.int(k)} จาก ${f.int(n)}\u00a0ครั้งในประเภทนี้`,
+    position: (k: number, n: number) => `การโคจรผ่านครั้งที่\u00a0${f.int(k)} จาก ${f.int(n)}\u00a0ครั้งในประเภทนี้`,
     previous: 'การโคจรผ่านก่อนหน้าในประเภทนี้',
     next: 'การโคจรผ่านถัดไปในประเภทนี้',
     previousTitle: 'ก่อนหน้า (←)',

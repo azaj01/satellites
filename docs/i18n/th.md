@@ -419,7 +419,7 @@ Source of truth: `src/i18n/th/verdicts.ts`; the card mirrors it.
 | closest (approach) | ใกล้ที่สุด | |
 | closest look | ภาพใกล้ที่สุด | |
 | clear (no cloud) | ไร้เมฆ | *clearest look*: *ภาพที่ชัดที่สุด*; *last clear look*: *ภาพไร้เมฆล่าสุด* |
-| clouded over / cloudy | เมฆปกคลุม (every photo, or 90 % and more) / เมฆมาก (a tag with a percentage) | |
+| clouded over / cloudy | เมฆปกคลุม (every photo, or 90 % and more) / เมฆมาก (a tag at 70 % of the scene and more) / เมฆบังจุด (cloud on the place, under 70 %) | a tag says only what is known |
 | cloud / cloud cover | เมฆ / เมฆปกคลุม; caption beside a percentage *เมฆ 25%* | |
 | thin cirrus | เมฆซีร์รัสบาง; readout value *ซีร์รัส* | |
 | archive | คลังภาพ | *image archives*: *คลังภาพ* (no plural) |
@@ -486,11 +486,12 @@ letters and takes no Thai classifier noun unless a sentence needs one (*เว�
 The established Thai name, as the Royal Society's gazetteer and Thai news write it (*หอไอเฟล, พีระมิดแห่งกีซา,
 แกรนด์แคนยอน, น้ำตกไนแอการา, คลองปานามา, คลองสุเอซ, ภูเขาไฟฟูจิ, ยอดเขาเอเวอเรสต์, นครวัด, เวนิส, ปารีส, อิสตันบูล,
 โตเกียว, สิงคโปร์, ฮ่องกง, เซี่ยงไฮ้, เชอร์โนบิล, ซานโตรีนี*). A place Thai has no settled name for keeps its own
-name in Latin letters (*Palm Jumeirah, Hardy Reef, Sossusvlei*) rather than an invented transliteration. A common noun
+name in Latin letters (*Palm Jumeirah, Hardy Reef, Sossusvlei, Teide*) rather than an invented transliteration. A common noun
 that says what the thing is comes first, as Thai builds names (*เขื่อนฮูเวอร์, ทะเลสาบมีด, ภูเขาไฟเอตนา*). Sublabels
 run from the most specific place outward, separated by a space where every part is Thai and by a comma and a space
 where a part is Latin; the United States is *สหรัฐอเมริกา* (chips and tight lines: *สหรัฐฯ*). Chips stay under about
-12 spacing characters. Usage stats, lookups and shares keep the English label.
+12 spacing characters. A region in a sublabel carries its class noun where Thai would say it (*รัฐเนวาดา, แคว้นเวเนโต,
+จังหวัดชิซูโอกะ, เมืองเพจ*). Usage stats, lookups and shares keep the English label.
 
 ---
 
@@ -787,5 +788,7 @@ No Thai speaker has read this copy on a screen. Confirm these first:
 9. **Gregorian years without *ค.ศ.*** in the time-lapse and About prose (*ตั้งแต่ปี 2016*).
 10. **Line breaks on real phones**: where the browser's dictionary breaks the longer sentences, and whether any tied
     run (*ดาวเทียม 12,345 ดวงเฝ้ามอง*) is too wide for a 360 px line.
-11. **Curated place names** (§4.4): each against current Thai usage, and the ones left in Latin letters.
+11. **Curated place names** (§4.4): each against current Thai usage, and the ones left in Latin letters; above all
+    *เสียมราฐ* for Siem Reap (the standard Thai form, and a historical name for a Cambodian province: §8.4),
+    *หลุมอุกกาบาตแบร์ริงเจอร์*, *นอร์ทมาเลอะทอลล์*, *เขื่อนอิไตปู*, *ตุรกี* against *ทูร์เคีย*.
 12. **§8.4**: whether anything in the copy or the examples touches a Thai sensitivity this guide did not foresee.

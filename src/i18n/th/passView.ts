@@ -59,8 +59,9 @@ const passView: typeof en = {
   tag: {
     mosaic: 'โมเสก',
     radar: 'เรดาร์',
-    // «เมฆมาก» is the tag that carries a percentage; «เมฆปกคลุม» is every photo or 90 % and more (§4.1).
-    cloudedPct: (pct: number) => `เมฆมาก · ${f.int(pct)}%`,
+    // A row is tagged at 70 % of the scene or when cloud sits on the place: «เมฆมาก» is true only of the first, so
+    // under 70 % the tag says what is known, cloud on the spot (the photo viewer's status does the same).
+    cloudedPct: (pct: number) => `${pct >= 70 ? 'เมฆมาก' : 'เมฆบังจุด'} · ${f.int(pct)}%`,
     // The share card's chip for the same fact.
     cloudedAtSpot: 'เมฆบังจุด',
   },
