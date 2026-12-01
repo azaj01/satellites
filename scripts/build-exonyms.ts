@@ -1,9 +1,9 @@
 /**
- * Generate the place-name display tables: src/i18n/<de|it|uk|ru|vi|hu>/exonyms.gen.ts, the names those languages give
- * the places the data names in English (München, Mosca, Київ, Москва, Hà Nội, Bécs), read by src/imagery/exonyms.ts.
- * Which names, and why, is scripts/exonyms.ts; this script only reads GeoNames and writes the tables. It never touches
- * the offline place list (public/places, scripts/build-places.ts): each rebuild of that adds ~10 MB to git history,
- * while a table is a few kB.
+ * Generate the place-name display tables: src/i18n/<de|it|uk|ru|vi|hu|th>/exonyms.gen.ts, the names those languages
+ * give the places the data names in English (München, Mosca, Київ, Москва, Hà Nội, Bécs, เชียงใหม่), read by
+ * src/imagery/exonyms.ts. Which names, and why, is scripts/exonyms.ts; this script only reads GeoNames and writes the
+ * tables. It never touches the offline place list (public/places, scripts/build-places.ts): each rebuild of that adds
+ * ~10 MB to git history, while a table is a few kB.
  *
  * What a table covers (RULES in scripts/exonyms.ts): the towns of cities500 above the language's threshold, more at
  * home, the first-level regions (admin1CodesASCII), the curated landmarks (scripts/landmarks.ts) GeoNames knows (found
@@ -25,7 +25,8 @@
  *
  * The review dir gets, per language, the table one name a line (<lang>.txt) and its scope (<lang>.scope.tsv): every
  * town, region, landmark, feature and sea the rules take, by GeoNames id, with the name chosen or none. A language
- * GeoNames names thinly is read from that file: the empty rows are what OVERRIDES must name.
+ * GeoNames names thinly (Thai has no name for Istanbul or the Mediterranean) is read from that file: the empty rows
+ * are what OVERRIDES must name.
  *
  * Source: GeoNames (CC BY 4.0).
  */
@@ -44,6 +45,7 @@ import ukPlaces from '../src/i18n/uk/places'
 import ruPlaces from '../src/i18n/ru/places'
 import viPlaces from '../src/i18n/vi/places'
 import huPlaces from '../src/i18n/hu/places'
+import thPlaces from '../src/i18n/th/places'
 import { placeKey } from '../src/imagery/placeKey'
 import {
   addDisplay,
@@ -117,6 +119,7 @@ const CURATED_IN: Record<Lang, Record<string, { label: string }>> = {
   ru: ruPlaces,
   vi: viPlaces,
   hu: huPlaces,
+  th: thPlaces,
 }
 /** The offline list's landmark rows (`CC|key`): a curated place that is a city has none (the town's row is it). */
 const LANDMARK_ROWS = new Set(
