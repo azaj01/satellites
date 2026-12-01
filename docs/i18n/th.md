@@ -683,7 +683,7 @@ no *ผู้รุกราน*, no *ผู้ก่อการร้าย*, 
 
 ### 8.3 Country names and disputed places
 
-Countries come from the browser (`Intl.DisplayNames`) or the place-name table (another session's): copy never types a
+Countries come from the browser (`Intl.DisplayNames`) or the place-name table (§8.6): copy never types a
 country after a disputed place. Where copy must name one: *ไครเมีย* with no country after it; Israel's "Judea and
 Samaria Area" is *เวสต์แบงก์*, no country after it; *อ่าวเปอร์เซีย*, *ทะเลญี่ปุ่น*, *ทะเลจีนใต้* (the Thai names);
 *ไต้หวัน*, *ฮ่องกง*, *มาเก๊า* by their own names; *เมียนมา* (the form Thai officially uses since 2022; *พม่า* is
@@ -702,6 +702,42 @@ search-only); *เยรูซาเลม* with no country.
 ### 8.5 Place labels are data
 
 A label from a geocoder is shown as it comes and never corrected, translated or given a class noun by copy.
+
+### 8.6 The place-name table (`src/i18n/th/exonyms.gen.ts`)
+
+On a Thai page a place the data names in English is shown by its Thai name where the generated table has one, and a
+search typed in Thai finds it (docs/I18N.md, Place names; the rules and hand fixes are `RULES.th`, `OVERRIDES.th` and
+`ALIASES.th` in `scripts/exonyms.ts`). The table follows these rules, and a name is fixed there, never in copy:
+
+1. **Which spelling.** A capital as the Royal Society of Thailand's list of countries, territories and capitals
+   spells it; any other place as th.wikipedia titles its article. Where that title is a respelling Thai news does not
+   use, the familiar spelling shows and the title only finds the place: *เคียฟ* (search: *กือยิว*), *คาร์คิฟ*,
+   *โอเดสซา*, *ฮัมบูร์ก*, *ไลป์ซิก*, *อิสฟาฮาน*, *อัลมาตี*.
+2. **A town has no class noun** (*นิวยอร์ก*, not *นครนิวยอร์ก*; *หาดใหญ่*, not *เทศบาลนครหาดใหญ่*), except where it
+   is part of the name (*กรุงเทพมหานคร*, *นครโฮจิมินห์*, *นครวาติกัน*).
+3. **A Thai province** is bare in a where line (*หาดใหญ่ · สงขลา, ไทย*) and *จังหวัด…* as a label of its own. Bangkok
+   is *กรุงเทพมหานคร* as city and as region; *กรุงเทพฯ*, *กรุงเทพ* and *บางกอก* find it.
+4. **A region abroad always has its class noun**, one pattern a country: *รัฐ* (the US, Malaysia, Myanmar's states),
+   *จังหวัด* (Japan, Cambodia; *กรุงโตเกียว*), *มณฑล / เขตปกครองตนเอง / นคร* (China), *แขวง* (Laos), *ภาค*
+   (Myanmar's regions); the United Kingdom's four nations bare.
+5. **Japanese, Chinese and Korean names** in the Royal Society's transliteration (*โยโกฮามะ, โอซากะ, กว่างโจว,
+   ปูซาน*); the popular spellings find them (*โอซาก้า, กวางเจา*).
+6. **Never an old name as a label** (*ย่างกุ้ง, มุมไบ*); the old ones only find the place (*ร่างกุ้ง, บอมเบย์,
+   ไซ่ง่อน, ไทรบุรี*).
+7. **Neutral names**, as §8.2 and §8.3: *ฉนวนกาซา*, *เวสต์แบงก์*, *ไครเมีย* under each of the data's names for its
+   region, *อ่าวเปอร์เซีย* under either of the data's names, *ทะเลญี่ปุ่น*, *ทะเลจีนใต้*, *เยรูซาเลม*. The country in
+   a where line is always the data's, never the table's choice. The neighbours' towns and regions that Thai knows by
+   Thai names take today's common ones (*เสียมราฐ, พระตะบอง, เกาะกง, จังหวัดพระวิหาร; ทวาย, มะริด, ท่าขี้เหล็ก,
+   เมียวดี; รัฐเกอดะฮ์*), with today's country; a name that is only historic finds its place and is never shown
+   (*ไทรบุรี* for Kedah, *เชียงแตง* for Stung Treng, *อาระกัน* for Rakhine).
+8. **Typed as Thai types.** A search folds tone marks, *์* and *็*, drops zero-width characters, reads sara am typed
+   as two signs, and finds a name without its leading class noun (*แคลิฟอร์เนีย* finds *รัฐแคลิฟอร์เนีย*, *สมุย*
+   *เกาะสมุย*). Countries are also found by *อเมริกา, ยูเค, พม่า, เกาหลี* (South Korea), *เขมร, ฮอลแลนด์, ทูร์เคีย,
+   ยูเออี*.
+
+**What review the table had.** It was read whole, in seven parts, by reviewers checking each name against
+th.wikipedia's article titles (through Wikidata) and the Royal Society's spellings, then once more as generated. No
+Thai speaker has read it.
 
 ---
 
@@ -768,6 +804,8 @@ Places: *Waterloo*, *กรุงเทพมหานคร*, *หอไอเ�
   no-break space; no full stop; Western digits and Gregorian years (`th-u-ca-gregory`); international unit symbols and
   compass letters in readouts, *ทิศ…* in prose; hand-joined lists; the card headline by phrase with the place last;
   *ภาพ* for image, *การโคจรผ่าน / ครั้ง* for pass, *ค้างฟ้า* for geostationary, *ไทม์แลปส์* for the time-lapse.
+- 2026-12-01. The place-name table's rules (§8.6): Royal Society capitals, th.wikipedia titles otherwise, the familiar
+  spelling over a respelling news does not use, class nouns for regions abroad and none for towns.
 
 ## Open questions for a Thai reader
 
@@ -792,3 +830,6 @@ No Thai speaker has read this copy on a screen. Confirm these first:
     *เสียมราฐ* for Siem Reap (the standard Thai form, and a historical name for a Cambodian province: §8.4),
     *หลุมอุกกาบาตแบร์ริงเจอร์*, *นอร์ทมาเลอะทอลล์*, *เขื่อนอิไตปู*, *ตุรกี* against *ทูร์เคีย*.
 12. **§8.4**: whether anything in the copy or the examples touches a Thai sensitivity this guide did not foresee.
+13. **The place-name table** (§8.6): the names its reviewers doubted (*ดาร์-เอส-ซาลาม* with hyphens, *กำปอด* against
+    *กำปอต*, *ภาคมะเกว*, *มณฑลไหหลำ*, *กริชตูเรเดงโตร์* for Christ the Redeemer, *ทบิลิซี*), the neighbours' names in
+    rule 7, and *เคียฟ* shown where th.wikipedia now titles the city *กือยิว*.
