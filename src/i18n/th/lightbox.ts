@@ -35,7 +35,7 @@ const lightbox: typeof en = {
   closeTitle: 'ปิด (Esc)',
   // `pixel` arrives written («10 m»): «10 m / พิกเซล».
   perPixel: (pixel: string) => `${pixel} / พิกเซล`,
-  panTitle: 'ปรับให้คมชัดขึ้นด้วยแบนด์ 15\u00a0m ของ Landsat',
+  panTitle: 'ปรับให้คมชัดขึ้นด้วยช่วงคลื่น 15\u00a0m ของ Landsat',
   panProduct: (pixel: string) => `Landsat C2 L2 + L1 pan · ${pixel}`,
   status: {
     // A picture is clouded at 70% of the scene or with cloud on the place (CLOUDED_PCT): «เมฆมาก» is true only of
