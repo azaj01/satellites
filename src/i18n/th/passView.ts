@@ -17,7 +17,9 @@
  *    «นาเดียร์»), «พิกเซล», «เมฆที่จุด», «แนวกวาดภาพ», «ระยะหันกล้อง», «ในระยะมองเห็น», «เต็มดวง», «เล่นซ้ำ».
  *  - Where the guide is silent, the plainest standard word: the drawing is «แผนผัง», a geostationary image's band
  *    «ช่วงคลื่น», twilight «สนธยา», an ascending or descending orbit «ขาขึ้น» / «ขาลง» (the remote-sensing terms),
- *    the scan's line «เส้นกวาดภาพ» beside the swath's «แนวกวาดภาพ».
+ *    the scan's line «เส้นกวาด» beside the swath's «แนวกวาดภาพ».
+ *  - The geometry grid is two columns: its longer labels take the shorter word where one says the same («เส้นกวาด»,
+ *    «ท้องถิ่น» beside a clock that its neighbour labels UTC).
  *  - Every direction carries «ทิศ» («ทิศเหนือ → ทิศใต้»), and «เหนือ» alone is only "over" + its noun («เหนือจุดของ
  *    คุณ», «เหนือเส้นศูนย์สูตร»): the two senses meet on this screen (§4.2). Compass letters arrive from the 'pass'
  *    namespace as international notation.
@@ -41,9 +43,10 @@ const passView: typeof en = {
   // ── the list ─────────────────────────────────────────────────────────────────────────────
   // Zero is its own sentence with «ดวงใด» (§5.3); "we track" is «ติดตาม», never the product verb (§1.3).
   empty:
-    'ในช่วงเวลานี้ไม่มีดาวเทียมที่เราติดตามดวงใดโคจรผ่านสถานที่นี้ เรื่องนี้เกิดขึ้นน้อยมาก หมายเหตุด้านบนจะบอกหากมีแหล่งข้อมูลที่ใช้งานไม่ได้',
-  // After «เฝ้ามอง · » on one line that does not wrap: the order of the pictures, about 19 cells.
-  imagedOrder: 'ใกล้ที่สุดก่อน แล้วล่าสุด',
+    'ในช่วงเวลานี้ไม่มีดาวเทียมที่เราติดตามดวงใดโคจรผ่านเหนือสถานที่นี้ กรณีนี้พบได้ยาก หมายเหตุด้านบนจะบอกไว้หากแหล่งข้อมูลใดขัดข้อง',
+  // After «เฝ้ามอง · » on one line that does not wrap: the order of the pictures, in the gallery's words («ภาพใกล้
+  // ที่สุด», «ใหม่ไปเก่า»), about 23 cells (English: 25 letters).
+  imagedOrder: 'ภาพใกล้ที่สุดก่อน แล้วใหม่ไปเก่า',
   count: (n: number, _verdict: Verdict) => passCount(n),
   countStack: (n: number, _verdict: Verdict): NumPart => num(f.int(n), f.plural(n, { other: PASS })),
   // The classifier alone: the header's rows are the satellites, and the line is narrow (§7).
@@ -115,8 +118,8 @@ const passView: typeof en = {
     noScene: `ไม่มีภาพจากการโคจรผ่านครั้งนี้ ${PLAN}`,
     notYet: 'ยังไม่มีภาพเผยแพร่ที่ตรงกับการโคจรผ่านครั้งนี้ ภาพจาก Sentinel-2 และ Landsat มักเผยแพร่ภายใน 1\u00a0วัน',
     // They are published, only not by place and time; the second mention is «สถานี» (§4.1).
-    crewed: 'สถานีอวกาศที่มีนักบินอวกาศประจำอยู่มีกล้อง แต่ภาพถ่ายจากสถานีไม่ได้เผยแพร่ตามสถานที่และเวลา',
-    unavailable: 'ภาพของการโคจรผ่านครั้งนี้เปิดดูไม่ได้',
+    crewed: 'สถานีอวกาศที่มีนักบินอวกาศประจำอยู่นั้นมีกล้อง แต่ภาพถ่ายจากสถานีไม่ได้เผยแพร่ตามสถานที่และเวลา',
+    unavailable: 'ภาพจากการโคจรผ่านครั้งนี้ไม่มีให้ดู',
   },
   links: {
     openToSave: 'เปิดภาพเพื่อบันทึก',
@@ -127,9 +130,9 @@ const passView: typeof en = {
   spot: {
     checking: 'กำลังอ่านพิกเซลที่จุดของคุณ…',
     // «ไร้เมฆ», never «ชัด» (sharp) for no cloud (§9.1).
-    clear: 'ไร้เมฆเหนือจุดของคุณ',
+    clear: 'เหนือจุดของคุณไร้เมฆ',
     // The scene's own classification flags it: «ข้อมูลภาพระบุว่า…». "May" stays «อาจ».
-    cirrus: 'ข้อมูลภาพระบุว่ามีเมฆซีร์รัสบางเหนือจุดของคุณ ภาพอาจพร่าลง',
+    cirrus: 'ข้อมูลภาพระบุว่ามีเมฆซีร์รัสบางเหนือจุดของคุณ ภาพอาจพร่ามัวลง',
     cloud: 'มีเมฆเหนือจุดของคุณ',
     shadow: 'จุดของคุณอยู่ในเงาเมฆ',
   },
@@ -164,7 +167,7 @@ const passView: typeof en = {
   // ── 01 / เรขาคณิต ────────────────────────────────────────────────────────────────────────
   geo: {
     closestUtc: 'ใกล้ที่สุด · UTC',
-    closestLocal: 'ใกล้ที่สุด · เวลาท้องถิ่น',
+    closestLocal: 'ใกล้ที่สุด · ท้องถิ่น',
     groundDistance: 'ระยะบนพื้นโลก',
     elevationFromYou: 'มุมเงยจากคุณ',
     groundSpeed: 'ความเร็วบนพื้นโลก',
@@ -177,13 +180,13 @@ const passView: typeof en = {
     inView: 'ในระยะมองเห็น',
     window: 'ช่วงเวลา',
     noradPass: 'NORAD · การโคจรผ่าน',
-    scanUtc: 'เส้นกวาดภาพถึงที่นี่ · UTC',
-    scanLocal: 'เส้นกวาดภาพถึงที่นี่ · เวลาท้องถิ่น',
+    scanUtc: 'เส้นกวาดถึงที่นี่ · UTC',
+    scanLocal: 'เส้นกวาดถึงที่นี่ · ท้องถิ่น',
     // The longitude is the value under it; «เหนือ» + its noun is "over".
     aboveEquator: 'เหนือเส้นศูนย์สูตรที่',
     inYourSky: 'บนท้องฟ้าของคุณ',
     scanDirection: 'ทิศทางการกวาดภาพ',
-    lineSpeed: 'ความเร็วเส้นกวาดภาพที่นี่',
+    lineSpeed: 'ความเร็วเส้นกวาดที่นี่',
     coverage: 'พื้นที่ครอบคลุม',
     thisScan: 'การกวาดภาพครั้งนี้',
     noradScan: 'NORAD · การกวาดภาพ',

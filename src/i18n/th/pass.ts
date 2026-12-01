@@ -94,11 +94,14 @@ const pass: typeof en = {
       `${o.seat !== undefined ? ` ตรงลองจิจูด ${o.seat}` : ''} และกวาดภาพโลกทั้งซีกที่อยู่ใต้ดาวเทียม`,
       ...(o.cadenceMin ? ['ทุก ', minutes(o.cadenceMin)] : []),
     ],
-    /** The scan's line is «เส้นกวาดภาพ» (the swath is «แนวกวาดภาพ»); the place bare after the verb, a space each side */
+    /**
+     * The scan's line is «เส้นกวาด» (the swath is «แนวกวาดภาพ») and "this scan" the geometry readout's «การกวาดภาพ
+     * ครั้งนี้»; the place bare after the verb, a space each side
+     */
     reached: (o: { place: string; time: string; zone: string; heading: Compass8 }): Rich => [
       'ราว ',
       clock(o.time, o.zone),
-      ` เส้นกวาดภาพของครั้งนี้มาถึง ${o.place} ขณะเคลื่อนไปทาง${DIR[o.heading]}`,
+      ` เส้นกวาดของการกวาดภาพครั้งนี้มาถึง ${o.place} ขณะเคลื่อนไปทาง${DIR[o.heading]}`,
     ],
     infrared: 'ที่นี่มืดอยู่ ภาพนี้จึงเป็นภาพอินฟราเรด: แสดงยอดเมฆตามอุณหภูมิ ยิ่งเย็นยิ่งสว่าง',
   },
@@ -141,7 +144,8 @@ const pass: typeof en = {
       'ตอนนั้นเป็นกลางวัน จึงแทบจะแน่นอนว่ากล้องบันทึกภาพจุดนี้ไว้ ' +
       'ยังไม่มีภาพจากการโคจรผ่านครั้งนี้เผยแพร่ คลังภาพอาจล่าช้า 1\u00a0วันหรือนานกว่านั้น',
     dark: 'ที่นี่มืดอยู่ กล้องอุตุนิยมวิทยายังกวาดภาพตอนกลางคืนด้วยอินฟราเรด จึงเห็นเมฆของคุณ ไม่ใช่ถนนของคุณ',
-    mosaicUnconfirmed: 'ยืนยันโมเสกรายวันของ NASA สำหรับการโคจรผ่านครั้งนี้ที่จุดของคุณไม่ได้',
+    // The verb and its «ไม่ได้» stay together at the head: what could not be confirmed follows «ว่า».
+    mosaicUnconfirmed: 'ยืนยันไม่ได้ว่าโมเสกรายวันของ NASA จากการโคจรผ่านครั้งนี้มีภาพจุดของคุณ',
     notPublished: 'ภาพจากดาวเทียมดวงนี้ใช้ในการพยากรณ์อากาศ ไม่ได้เผยแพร่เป็นภาพที่เรานำมาแสดงได้',
   },
 
