@@ -360,7 +360,7 @@ const results: typeof en = {
   plan: {
     // A Thai word follows the satellite's name, never the distance (§5.2).
     label: (sat: string, km: number) =>
-      `มุมมองจากด้านบน: แนวโคจรบนพื้นโลกของ ${sat} ห่างจากสถานที่นี้ ${km < 1 ? 'ไม่ถึง 1' : f.int(km)}\u00a0km เมื่อเข้าใกล้ที่สุด`,
+      `แผนผังการโคจรผ่าน: แนวโคจรบนพื้นโลกของ ${sat} ห่างจากสถานที่นี้ ${km < 1 ? 'ไม่ถึง 1' : f.int(km)}\u00a0km เมื่อเข้าใกล้ที่สุด`,
     // The two top corners share one row and never wrap (15 and 20 characters at most). A direction always carries
     // «ทิศ»: 10 cells (§4.2, §7).
     northUp: 'ทิศเหนืออยู่บน',
