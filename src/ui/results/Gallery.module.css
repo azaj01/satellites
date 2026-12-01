@@ -793,6 +793,13 @@ b.warn,
   border-inline-start: 1px solid var(--line);
   -webkit-tap-highlight-color: transparent;
 }
+/* Thai is never tracked (scripts.css), and the label's only room before the share button's rule was its last letter's
+   tracking: «เล่นซ้ำ» touched the rule. Not where the control is its glyph alone (below). */
+@media (min-width: 381px) {
+  :root[data-script='thai'] .mReplay {
+    padding-inline-end: 6px;
+  }
+}
 /* The narrowest phones: the replay control is its glyph (a 44 px square, labelled), so the two caption lines never truncate. */
 @media (max-width: 380px) {
   .mReplayText {
