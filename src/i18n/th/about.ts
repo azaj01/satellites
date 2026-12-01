@@ -23,8 +23,11 @@
  *    weather satellites, which the English says "watch" half the planet, do take «เฝ้ามอง».
  *  - "Spy satellites" is «ดาวเทียมข่าวกรอง» (intelligence satellites): §2.3 keeps «ดาวเทียมสอดแนม» out of the product.
  *  - The tilting row quotes the could verdict's title in “…” («อาจหันมามอง», §3.6). verdictMore is the next sentence
- *    after each definition from the 'verdicts' namespace: the could one repeats that definition's «ได้หันมามอง» so
- *    the two read as one thought, and stays «เราไม่อาจรู้ได้» (§8.1). Nothing says a person was seen: «มองเห็น»
+ *    after each definition from the 'verdicts' namespace: the could one follows that definition's «ได้หันมามองหรือไม่»
+ *    with the shorter «ได้มองจริงหรือไม่» (the guide's own `could.camera` words), not the same clause twice, and
+ *    stays «เราไม่อาจรู้ได้» (§8.1). The likely one says the picture «ไม่ได้เก็บไว้», with no «ถูก» passive (§2.2).
+ *    The yes/no answers are «ไม่» after a verb question and «ไม่ใช่» after «นี่คือ…ไหม?». A built-in list is one
+ *    «ที่ฝังมากับเว็บไซต์»: «รายชื่อที่อยู่…» would be read as a list of addresses. Nothing says a person was seen: «มองเห็น»
  *    appears only in the reader's question, in what radar does to cloud, and in what a model says was in view.
  *  - The privacy rows say exactly what the English says, no reassurance added (§8.1): "never" is «ไม่…เลย» on what we
  *    do, and "may set" stays «อาจ».
@@ -53,7 +56,7 @@ const about: typeof en = {
   sections: {
     short: 'ฉบับย่อ',
     method: 'เราหาการโคจรผ่านอย่างไร',
-    words: 'ความหมายของป้าย',
+    words: 'ความหมายของป้ายกำกับ',
     accuracy: 'สิ่งที่เรามองไม่เห็น',
     privacy: 'ความเป็นส่วนตัว',
     credits: 'เครดิต',
@@ -62,7 +65,7 @@ const about: typeof en = {
 
   short: {
     live: {
-      term: 'เป็นข้อมูลสดไหม?',
+      term: 'เป็นภาพสดไหม?',
       text: 'ไม่เชิง ภาพถ่ายเข้าคลังภาพหลังถ่ายไม่กี่ชั่วโมงจนถึงราว 2\u00a0วัน การโคจรผ่านครั้งล่าสุดจึงอาจยังไม่มีภาพถ่าย',
     },
     seeMe: {
@@ -71,7 +74,7 @@ const about: typeof en = {
     },
     every: {
       term: 'นี่คือดาวเทียมทุกดวงไหม?',
-      text: 'ไม่ ดาวเทียมทหารและดาวเทียมข่าวกรองส่วนใหญ่ไม่อยู่ในแค็ตตาล็อกสาธารณะ ส่วนบริษัทก็ไม่เปิดเผยว่าหันกล้องไปที่ใด',
+      text: 'ไม่ใช่ ดาวเทียมทหารและดาวเทียมข่าวกรองส่วนใหญ่ไม่อยู่ในแค็ตตาล็อกสาธารณะ ส่วนบริษัทก็ไม่เปิดเผยว่าหันกล้องไปที่ใด',
     },
   },
 
@@ -86,7 +89,7 @@ const about: typeof en = {
       count <= 0
         ? ['หน้านี้ไม่ได้โหลดวัตถุใด ดึงข้อมูลเมื่อ ', num(stamp)]
         : ['หน้านี้โหลดวัตถุ ', num(f.int(count)), '\u00a0ชิ้น ดึงข้อมูลเมื่อ ', num(stamp)],
-    sgp4: 'เราคำนวณวงโคจรของดาวเทียมแต่ละดวงด้วย SGP4 แบบจำลองวงโคจรมาตรฐาน ย้อนหลัง 7\u00a0วัน แล้วจดทุกครั้งที่จุดของคุณอยู่ในบริเวณที่ดาวเทียมมองเห็นได้',
+    sgp4: 'เราคำนวณวงโคจรของดาวเทียมแต่ละดวงด้วยแบบจำลองวงโคจรมาตรฐาน SGP4 ย้อนหลัง 7\u00a0วัน แล้วจดทุกครั้งที่จุดของคุณอยู่ในบริเวณที่ดาวเทียมมองเห็นได้',
     facts: {
       straightDown: {
         term: 'มองตรงลงมา',
@@ -125,8 +128,8 @@ const about: typeof en = {
 
   verdictMore: {
     imaged: 'ถ้าเราแสดงภาพ ภาพนั้นคือภาพจริง',
-    likely: 'ภาพยังไม่เผยแพร่สู่สาธารณะ หรือถูกคัดทิ้งเพราะเมฆ',
-    could: 'เราไม่อาจรู้ได้ว่าได้หันมามองจริงหรือไม่',
+    likely: 'ภาพยังไม่เผยแพร่สู่สาธารณะ หรือไม่ได้เก็บไว้เพราะเมฆ',
+    could: 'เราไม่อาจรู้ได้ว่าได้มองจริงหรือไม่',
     overhead: '',
   },
 
@@ -150,11 +153,11 @@ const about: typeof en = {
     where: { term: 'ทำงานที่ไหน', text: 'การคำนวณวงโคจรเกิดขึ้นในเบราว์เซอร์ของคุณ' },
     kept: {
       term: 'สิ่งที่เราเก็บ',
-      text: 'เรานับการค้นหาตามเมืองและพื้นที่โดยประมาณขนาด 10\u00a0km ไม่นับตามจุดที่แน่นอนของคุณเลย และนับรวมว่าสิ่งใดมีคนเปิดและแชร์ ไม่มีที่อยู่ IP ไม่มีคุกกี้ของเราเอง ไม่มีสิ่งใดที่เชื่อมการเข้าชมครั้งหนึ่งกับครั้งถัดไป',
+      text: 'เรานับการค้นหาตามเมืองและพื้นที่โดยประมาณขนาด 10\u00a0km ไม่นับตามจุดที่แน่นอนของคุณเลย และนับรวมว่าสิ่งใดมีคนเปิดและแชร์ ไม่เก็บที่อยู่ IP ไม่มีคุกกี้ของเราเอง ไม่มีสิ่งใดที่เชื่อมการเข้าชมครั้งหนึ่งกับครั้งถัดไป',
     },
     others: {
       term: 'ใครเห็นอีกบ้าง',
-      text: 'ชื่อสถานที่ส่วนใหญ่มาจากรายชื่อที่อยู่ในเว็บไซต์เอง การค้นหาที่เหลือส่งไปที่ Open-Meteo, Photon หรือ Nominatim ภาพโหลดตรงจากคลังภาพ ผู้ให้บริการโฮสต์ของเรานับจำนวนการเปิดหน้าและวัดความเร็วโดยไม่ใช้คุกกี้ และอาจตั้งคุกกี้ความปลอดภัย 1\u00a0รายการเพื่อแยกคนออกจากบอต เราไม่อ่านคุกกี้นั้นเลย',
+      text: 'ชื่อสถานที่ส่วนใหญ่มาจากรายชื่อที่ฝังมากับเว็บไซต์ การค้นหาที่เหลือส่งไปที่ Open-Meteo, Photon หรือ Nominatim ภาพโหลดตรงจากคลังภาพ ผู้ให้บริการโฮสต์ของเรานับจำนวนการเปิดหน้าและวัดความเร็วโดยไม่ใช้คุกกี้ และอาจตั้งคุกกี้ความปลอดภัย 1\u00a0รายการเพื่อแยกคนออกจากบอต เราไม่อ่านคุกกี้นั้นเลย',
     },
     links: {
       term: 'ลิงก์แชร์',
@@ -190,7 +193,7 @@ const about: typeof en = {
     photos: 'ภาพก่อนหน้า / ถัดไป',
     expand: 'ขยายภาพ',
     zoom: 'ซูม (เมื่อขยายภาพ)',
-    play: 'เล่นหรือพักการเล่นซ้ำ',
+    play: 'เล่นหรือหยุดการเล่นซ้ำชั่วคราว',
     back: 'ย้อนกลับ หรือปิด',
     help: 'หน้านี้',
   },

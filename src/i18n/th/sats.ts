@@ -16,6 +16,7 @@
  *    «กล้องที่หันได้» for an agile imager (with «คล่อง»), «เชิงพาณิชย์», «ไม่เปิดเผย» for specifications kept back.
  *    "Has watched" (Terra, Aqua) is the product verb «เฝ้ามอง». "Images" as a verb is «ถ่ายภาพ»; "tasked" is
  *    «รับคำสั่งให้…», with «จุดที่กำหนด» and no strike word for "targets". "Not counted" is ours to say: «เราไม่นับ…».
+ *    "Not counted here" is the same «เราไม่นับ…» with no «ที่นี่»: on these screens «ที่นี่» is the searched place.
  *  - Words the guide has no entry for, chosen plain: a spectral band is «ช่วงคลื่น» and a radar band «ย่านความถี่ C / X /
  *    L» (the Latin letter kept), so neither can be read as the swath; panchromatic is «ขาวดำ», which is what the
  *    English comment says it means; "operational" is «ประจำการ» and a spare «ดวงสำรอง»; a constellation is
@@ -54,7 +55,7 @@ const sats: typeof en = {
     himawari8: 'ดวงสำรองของ Himawari-9',
     meteosat12: 'Meteosat รุ่นที่สามดวงแรก (MTG-I1): ถ่ายภาพยุโรปและแอฟริกาทุก 10\u00a0นาที',
     meteosat9: 'ครอบคลุมภูมิภาคมหาสมุทรอินเดีย ถ่ายภาพโลกเต็มดวงทุก 15\u00a0นาที',
-    meteosatSecondGen: 'Meteosat รุ่นที่สอง ที่นี่เราไม่นับเป็นดวงที่ถ่ายภาพโลกเต็มดวงของสถานที่นี้',
+    meteosatSecondGen: 'Meteosat รุ่นที่สอง เราไม่นับเป็นดวงที่ถ่ายภาพโลกเต็มดวงของสถานที่นี้',
     mtgI2: 'ดาวเทียมถ่ายภาพ Meteosat รุ่นที่สามดวงที่สอง ยังไม่ใช่ดวงประจำการ',
     geoKompsat2a: 'ดาวเทียมอุตุนิยมวิทยาของเกาหลีใต้: ถ่ายภาพโลกเต็มดวงทุก 10\u00a0นาที',
     fengyun4b: 'ดาวเทียมอุตุนิยมวิทยาค้างฟ้าดวงประจำการของจีน: ถ่ายภาพโลกเต็มดวงทุก 15\u00a0นาที',
