@@ -30,7 +30,7 @@ such a reader should confirm first are listed at the end ("Open questions for a 
    *ทิศ* (*ทางทิศเหนือ*, *ไปทางทิศใต้*). Never a bare *เหนือ* or *ใต้* that could be read either way (§4.2).
 4. **Emphasis cannot come from capitals.** Thai has no case: `text-transform: uppercase` changes nothing, so a mono
    label is told from prose by its face and place, not its letters. A label must be a label by its wording (a noun
-   phrase, no verb ending particle), and the Latin inside it (*UTC*, *Sentinel-2C*) is still uppercased by CSS.
+   phrase, no sentence-final particle), and the Latin inside it (*UTC*, *Sentinel-2C*) is still uppercased by CSS.
 
 **Notation.** `[PLACE]` a gazetteer place name (the serif accent in headlines), `[SAT]` a satellite name, `[NUM]` a
 number set in mono, `[TIME]` a 24-hour clock with its zone as code writes it (`16:14:21 UTC`, `10:52 EST`), `[DATE]` a
@@ -254,7 +254,7 @@ Parts: `['ใน ', '7', '\u00a0วันที่ผ่านมา ', strong('
 
 | Case | Text |
 |:--|:--|
-| k ≥ 1 | `['มีภาพเผยแพร่สู่สาธารณะ', strong('อย่างน้อย'), ' ', num('31'), '\u00a0ภาพ']` with a plain space before the strong part (*อย่างน้อย* shows while the count can grow; the sentence reads with and without it) |
+| k ≥ 1 | `['มีภาพเผยแพร่สู่สาธารณะ', strong(' อย่างน้อย'), ' ', num('31'), '\u00a0ภาพ']`: the strong part carries its own leading space, so no double space is left when it goes (*อย่างน้อย* shows while the count can grow; the sentence reads with and without it) |
 | none, this week / that week | *สัปดาห์นี้ไม่มีภาพเผยแพร่สู่สาธารณะ* / *สัปดาห์นั้นไม่มีภาพเผยแพร่สู่สาธารณะ* |
 | none, on a card or post | *ไม่มีภาพเผยแพร่สู่สาธารณะ* |
 | archives down (long) | *คลังภาพไม่ตอบกลับ ตอนนี้เราจึงนับภาพสาธารณะไม่ได้* |
@@ -310,8 +310,10 @@ space before it a stop), and the verb follows the name.
 
 **The card headline is set by phrase**, like Japanese and Korean (`api/_lib/i18n/card/ja.ts`, docs/I18N.md "The share
 card"): the card's renderers cannot break Thai inside a run, so each text part of the headline is one display line,
-never broken inside. Write every part as a line-sized phrase: aim for at most about 10 spacing characters (count
-consonants and the vowels that take a cell, not the marks above and below), at most four lead parts, then the place.
+never broken inside. Write every part as a line-sized phrase: a verb phrase of at most about 10 spacing characters
+(count consonants and the vowels that take a cell, not the marks above and below), a count or a satellite's name as
+a part of its own (*ดาวเทียม 12,345 ดวง* is 17 cells: the size steps down to fit it), at most four lead parts, then
+the place.
 The place is the last block, the accent, with no full stop after it.
 
 | Message | Parts | Reads |
@@ -325,6 +327,8 @@ The place is the last block, the accent, with no full stop after it.
 | `headlineWeek` | `['สัปดาห์นี้', 'ดาวเทียม\u00a0[N]\u00a0ดวง', 'เฝ้ามอง', accent(place)]`; n = 0: `['สัปดาห์นี้', 'ไม่มีดาวเทียม', 'ที่เราติดตาม', 'เฝ้ามอง', accent(place)]` | |
 
 - A nameless satellite is *ดาวเทียมดวงหนึ่ง* in a sentence or headline, *ดาวเทียมไม่ทราบชื่อ* as a label on its own.
+  In a sentence it is our own Thai phrase, not a slot: it closes up to the words around it (*ดาวเทียมดวงหนึ่งโคจรผ่าน
+  เหนือ…*, *ภาพแรกมาจากดาวเทียมดวงหนึ่ง*), where a real name keeps its spaces.
 - Every other line of the card (the line under the headline, notes, chips) is written so that it fits its line, or
   has a space at each point where it may wrap: outside the headline a Thai run still breaks only at its spaces there.
 - Mono labels on the card are stored as they are shown: Thai has no capitals.
@@ -449,7 +453,7 @@ Source of truth: `src/i18n/th/verdicts.ts`; the card mirrors it.
 
 *เหนือ* = over, north. *ใต้* = under, south. In this product both senses stand in one sentence (*โคจรผ่านเหนือจุดของ
 คุณ มุ่งหน้าไปทางทิศใต้*), so: a direction is never written without *ทิศ*; "over" is *เหนือ* followed at once by its
-noun; "north up" on the plan is *ทิศเหนืออยู่ด้านบน* (short: *เหนือขึ้นบน* is NOT used). Readouts that show a compass
+noun; "north up" on the plan is *ทิศเหนืออยู่บน* (never a clipped *เหนือขึ้นบน*). Readouts that show a compass
 point as a value keep the international letters (*N, NNE, SW*), like the coordinates.
 
 ### 4.3 Never translated
@@ -632,7 +636,7 @@ fit: choose a shorter word, drop *ของคุณ* or *การ* where the l
 | Header button | about the English | ยกเลิก · ค้นหาใหม่ · ปิด |
 | Plan corners | 15 and 20 characters on one row | ทิศเหนืออยู่บน · หันได้ ±30° · แนวกวาด 290 km · แนวโคจรบนพื้นโลก |
 | Phone search line | very short | ตำแหน่งฉัน · ใกล้ฉัน · ยกเลิก |
-| Frame notes in a 64 px square | two short words | กำลังค้นหา… · ไม่เปิดเผย · คุณภาพต่ำ · ตอนนี้ไม่มี |
+| Frame notes in a 64 px square | two short lines | กำลังค้นหา… · ไม่มีภาพสาธารณะ · คุณภาพต่ำ · ตอนนี้ไม่มี |
 | Card readout labels | about 12 cells | ความสูง · มุมเงย · ความเร็ว · มุมเอียง · พิกเซล · พิกเซลโมเสก · ใกล้ที่สุด |
 | Card headline parts | one line each, about 10 cells | §3.5 |
 | Card footer invite | beside WWW.WATCHED.EARTH | ดูว่าอะไรเฝ้ามองคุณ |
