@@ -69,8 +69,9 @@ const share: typeof en = {
   creatingLink: 'กำลังสร้างลิงก์…',
   linkLater: 'สร้างเมื่อคุณแชร์',
   postLabel: 'โพสต์',
-  // Two clauses, a space and «แต่» between them (§2.3).
-  renderFailed: 'วาดการ์ดที่นี่ไม่ได้ แต่ลิงก์ยังใช้ได้',
+  // Two clauses, a space and «แต่» between them (§2.3). English's "here" is this browser: «ที่นี่» is the searched
+  // place on every other screen (§1.3).
+  renderFailed: 'วาดการ์ดในเบราว์เซอร์นี้ไม่ได้ แต่ลิงก์ยังใช้ได้',
 
   // ── The post ──────────────────────────────────────────────────────────────────────────────────────────────────────
   post: {

@@ -60,6 +60,13 @@ const km = (n: number) => `${f.int(n)}\u00a0km`
 /** A satellite with no name, inside a sentence or a headline (§3.5) */
 const SOME_SATELLITE = 'ดาวเทียมดวงหนึ่ง'
 const named = (sat: SatName) => sat ?? SOME_SATELLITE
+/**
+ * The satellite opening a sentence, its verb next: a name is data and takes its plain space (§5.2); the nameless one
+ * is Thai prose and closes up against its verb, since a space inside a Thai clause reads as a stop (§9.1).
+ */
+const subject = (sat: SatName) => (sat ? `${sat} ` : SOME_SATELLITE)
+/** …and after «จาก»: « Sentinel-2C», or «ดาวเทียมดวงหนึ่ง» closed up */
+const from = (sat: SatName) => (sat ? ` ${sat}` : SOME_SATELLITE)
 
 /**
  * «ดาวเทียม 7 ดวง» «เฝ้ามอง», or the zero sentence's three phrases: the headline's lead parts, one display line each.
@@ -187,7 +194,8 @@ const th: CardMessages = {
     inSwath: 'อยู่ในแนวกวาดภาพ ยังไม่มีภาพเผยแพร่',
     groundTrack: 'แนวโคจรบนพื้นโลกขณะใกล้ที่สุด',
   },
-  acquiring: 'กำลังโหลดภาพ…',
+  // The gallery's own word for a picture on its way («กำลังรับภาพ»), so the preview and the panel say the same.
+  acquiring: 'กำลังรับภาพ…',
   // The results' own sentence (§3.3). «ภาพ», not «ภาพถ่าย»: this shows when the week's count of every kind of image
   // is zero.
   noPublicPhoto: 'สัปดาห์นี้ไม่มีภาพเผยแพร่สู่สาธารณะ',
@@ -237,10 +245,10 @@ const th: CardMessages = {
   // into a clock or a height (§3.4). Thai says "crossed" and "passed over" with the one verb โคจรผ่านเหนือ, and each
   // missing part (the moment, the height, the heading) drops its own clause.
   crossed: (o: PassFacts & { verdict: 'imaged' | 'likely' | 'overhead'; altitudeKm?: number }) =>
-    `${dateline(o.when)}${named(o.sat)} โคจรผ่านเหนือ ${o.place}${o.altitudeKm !== undefined ? ` ที่ความสูง ${km(o.altitudeKm)}` : ''}${moving(o.heading)}`,
+    `${dateline(o.when)}${subject(o.sat)}โคจรผ่านเหนือ ${o.place}${o.altitudeKm !== undefined ? ` ที่ความสูง ${km(o.altitudeKm)}` : ''}${moving(o.heading)}`,
   // The verdict's row verb, with โคจร: beside a satellite ผ่าน alone could read "via" (§9.1).
   withinView: (o: PassFacts) =>
-    `${dateline(o.when)}${named(o.sat)} โคจรผ่านในระยะมองเห็น ${o.place}${moving(o.heading)}`,
+    `${dateline(o.when)}${subject(o.sat)}โคจรผ่านในระยะมองเห็น ${o.place}${moving(o.heading)}`,
   // One hedge, อาจ; no subject, so no มัน (§1.3, §2.4).
   couldHave: 'อาจหันมามองที่นี่ ผู้ดำเนินการไม่เปิดเผยว่าได้หันมามองหรือไม่',
   // The part is named, since Thai has no "it" for a satellite (§3.4).
@@ -249,15 +257,15 @@ const th: CardMessages = {
   cloudCover: (p: number) => `เมฆปกคลุมทั้งภาพ: ${pct(p)}`,
   // "Its swath": the camera's, named again after a sentence that opens on the place (§3.4).
   inSwath: (place: string) => `${place} อยู่ในแนวกวาดภาพของกล้อง`,
-  // «มาจาก»: the name stands bare after it (§5.2). «ภาพ»: the lead picture may be a mosaic or a radar image.
+  // «มาจาก»: the name stands bare after it, a space between (§5.2); the nameless one closes up. «ภาพ»: the lead picture may be a mosaic or a radar image.
   bestFrom: {
-    closest: (sat: SatName) => `ภาพใกล้ที่สุดมาจาก ${named(sat)}`,
-    lastClear: (sat: SatName) => `ภาพไร้เมฆล่าสุดมาจาก ${named(sat)}`,
-    first: (sat: SatName) => `ภาพแรกมาจาก ${named(sat)}`,
+    closest: (sat: SatName) => `ภาพใกล้ที่สุดมาจาก${from(sat)}`,
+    lastClear: (sat: SatName) => `ภาพไร้เมฆล่าสุดมาจาก${from(sat)}`,
+    first: (sat: SatName) => `ภาพแรกมาจาก${from(sat)}`,
   },
   question: 'สัปดาห์นี้มีอะไรเฝ้ามองคุณบ้าง?',
   cardAlt: {
-    withPhoto: (sat: SatName) => `การ์ดแชร์ พร้อมภาพใกล้ที่สุดของสัปดาห์ จาก ${named(sat)}`,
+    withPhoto: (sat: SatName) => `การ์ดแชร์ พร้อมภาพใกล้ที่สุดของสัปดาห์ จาก${from(sat)}`,
     plain: 'การ์ดแชร์',
   },
 }
