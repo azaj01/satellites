@@ -81,8 +81,11 @@ const checked = (passes: number, sats: number) =>
 /** «12 ครั้ง», or «ไม่มี» for a verdict with no pass: zero is said in words (§5.3) */
 const passCount = (n: number, verdict: Verdict) => (n ? `${f.int(n)}\u00a0${thVerdicts[verdict].unit(n)}` : 'ไม่มี')
 
-/** A satellite inside a sentence, or «ดาวเทียมดวงหนึ่ง» when the share did not name it (§5.2) */
-const theSat = (sat: string | undefined) => sat ?? 'ดาวเทียมดวงหนึ่ง'
+/**
+ * A satellite inside a sentence, with the plain space a name takes on each side, or «ดาวเทียมดวงหนึ่ง» when the share
+ * did not name it (§5.2): Thai words, so closed up against the words around them (a space there would read as a stop).
+ */
+const theSat = (sat: string | undefined) => (sat ? ` ${sat} ` : 'ดาวเทียมดวงหนึ่ง')
 
 /**
  * What a pass's mark stands for in the timeline's tooltip: the kind of satellite (the glossary's words, §4.1) and the
@@ -264,16 +267,17 @@ const results: typeof en = {
       `${dayMonth(from.ms, 'UTC')} ${from.time} → ${dayMonth(to.ms, 'UTC')} ${to.time}\u00a0UTC`,
     ],
     percent: (pct: number) => f.pct(pct),
-    // Two sentences where English has a semicolon. Every "can" stays «อาจ».
+    // Two sentences where English has a semicolon. Every "can" stays «อาจ». "We'll say so" is «จะบอกไว้ด้วย»: the
+    // word-for-word «บอกไว้ว่าเป็นเช่นนั้น» reads as a translation.
     slow: 'Planetary Computer และ NASA สร้างภาพตามคำขอ ขั้นตอนนี้อาจใช้เวลาไม่กี่วินาที',
-    verySlow: 'คลังภาพตอบกลับช้า หากไม่ตอบกลับ เราจะยังแสดงการโคจรผ่านจากเรขาคณิตของวงโคจร และจะบอกไว้ว่าเป็นเช่นนั้น',
+    verySlow: 'คลังภาพตอบกลับช้า หากไม่ตอบกลับ เราจะยังแสดงการโคจรผ่านจากเรขาคณิตของวงโคจร และจะบอกไว้ด้วย',
     // «ภาพของ [PLACE] จาก [SAT]»: possession and source need no particle on the names (§5.2); a Thai word follows the
     // satellite.
-    sharedAlt: (sat: string | undefined, place: string) => `ภาพของ ${place} จาก ${theSat(sat)} ที่แชร์ให้คุณ`,
+    sharedAlt: (sat: string | undefined, place: string) => `ภาพของ ${place} จาก${theSat(sat)}ที่แชร์ให้คุณ`,
     // A dateline closes it: the day, a space, its clock (no comma, §6.1).
     sharedCaption: (sat: string | undefined, place: string, when?: PlaceWhen): Rich => [
       strong('แชร์ให้คุณ'),
-      ` · ${theSat(sat)} เฝ้ามอง ${place}${when ? ` · ${day(when.ms, when.timeZone)} ${when.time}` : ''}`,
+      ` ·${sat ? '' : ' '}${theSat(sat)}เฝ้ามอง ${place}${when ? ` · ${day(when.ms, when.timeZone)} ${when.time}` : ''}`,
     ],
   },
 
@@ -293,10 +297,12 @@ const results: typeof en = {
     ],
     replay: 'เล่นซ้ำ',
     replayLabel: (sat: string) => `${sat}: เล่นซ้ำภาพล่าสุด`,
-    // Two short words in the frame's square (§7).
+    // Short notes in the frame's square (§7); the browser breaks each between its words. No public image is said as
+    // the pass view says it («ไม่มีภาพสาธารณะ»): «ไม่เปิดเผย» would say someone keeps the pictures back, and here the
+    // map service simply carries none.
     frame: {
       probing: 'กำลังค้นหา…',
-      noPublic: 'ไม่เปิดเผย',
+      noPublic: 'ไม่มีภาพสาธารณะ',
       poorQuality: 'คุณภาพต่ำ',
       noneNow: 'ตอนนี้ไม่มี',
       unavailable: 'โหลดภาพไม่ได้',
