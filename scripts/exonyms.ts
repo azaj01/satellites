@@ -1,8 +1,8 @@
 /**
  * How scripts/build-exonyms.ts chooses the names in the generated display tables (src/i18n/<locale>/exonyms.gen.ts,
- * read by src/imagery/exonyms.ts): the name a German, Italian, Ukrainian, Russian, Vietnamese or Hungarian map gives a
- * place that the data (GeoNames, and the geocoders asked in English) names in English: München, Mosca, Київ, Москва,
- * Hà Nội, Bécs.
+ * read by src/imagery/exonyms.ts): the name a German, Italian, Ukrainian, Russian, Vietnamese, Hungarian or Thai map
+ * gives a place that the data (GeoNames, and the geocoders asked in English) names in English: München, Mosca, Київ,
+ * Москва, Hà Nội, Bécs, กรุงเทพมหานคร.
  *
  * Why these rules:
  *  - Every name ships in its language's table, a chunk of its own, and must earn its bytes (owner rule: costs nothing,
@@ -36,11 +36,17 @@ export interface AltName {
 }
 
 /** The languages that get a generated table. */
-export const LANGS = ['de', 'it', 'uk', 'ru', 'vi', 'hu'] as const
+export const LANGS = ['de', 'it', 'uk', 'ru', 'vi', 'hu', 'th'] as const
 export type Lang = (typeof LANGS)[number]
 
 const LATIN_NAME = /^[\p{Script=Latin}\p{M}\p{N}][\p{Script=Latin}\p{M}\p{N} .,'’()/-]*$/u
 const CYRILLIC_NAME = /^[\p{Script=Cyrillic}\p{M}\p{N}][\p{Script=Cyrillic}\p{M}\p{N} .,'’ʼ()-]*$/u
+/**
+ * Thai letters, vowel signs, tone marks and digits (all of the Thai script), with the punctuation Thai names use: ฯ and
+ * ๆ (in the script too), a hyphen, parentheses and a period, and a number as Thai writes most of them (สะพานพระราม 6).
+ * No Latin letter and no Lao one: GeoNames tags a few Lao and romanized names as Thai.
+ */
+const THAI_NAME = /^\p{Script=Thai}[\p{Script=Thai}\d .()-]*$/u
 
 /** How a language's table is built. */
 export interface Rules {
@@ -159,6 +165,13 @@ const SCRIPT_ABROAD = (t: TownFacts) =>
  * docs/i18n/uk.md §4.3 asks) and every regional seat there, Ukraine's towns of 100,000+ in Russian, the neighbours'
  * large towns, the curated landmarks GeoNames knows and the well-known seas. The native review (2026-11-22) set the
  * regions abroad and the towns added by id.
+ *
+ * Thai writes three bytes a letter and GeoNames has a Thai name for few places abroad (none for Istanbul, Baghdad or
+ * most seas), so its table is the one most made by hand: the towns abroad its readers know (THAI_ABROAD and
+ * RULES.th.include, ~330, and ~120 more named in OVERRIDES.th: the neighbours' border and tourist towns, Japan's),
+ * Thailand's towns of 25,000+ and every province (bare in a where line, จังหวัด… as its own label), the regions of the
+ * US, the UK, Japan, China and the four neighbours, each with its class noun (รัฐ, จังหวัด, มณฑล, แขวง), 24 features at
+ * home, the landmarks and the seas.
  */
 /**
  * Vietnamese: a province's label (Tỉnh Thanh Hóa), a centrally governed city's (Thành phố Hải Phòng, and China's
@@ -213,6 +226,23 @@ const HUNGARIAN_NAMED = [
   'AT.01',
   ...['01', '02', '05', '06', '07', '09', '10', '11', '14', '16', '17', '18', '20', '21'].map((c) => `HR.${c}`),
 ]
+
+/**
+ * Thai writes three bytes a letter, so its table names fewer towns abroad than a Cyrillic one for the same 20 kB: the
+ * capitals, the cities of five million, and below that only the most widely known (Barcelona, Sydney; not Kanpur or
+ * Zibo). The towns its readers search that this misses are named by hand (OVERRIDES.th: Chiang Khan, Luang Prabang,
+ * Nara, Venice).
+ */
+const THAI_ABROAD = (t: TownFacts) =>
+  (t.capital && (t.pop >= TERRITORY_CAPITAL || (!TERRITORIES.has(t.cc) && SMALL_STATES.has(t.cc)))) ||
+  t.pop >= 5_000_000 ||
+  (t.pop >= 1_000_000 && t.names >= 90) ||
+  (t.pop >= 300_000 && t.names >= 120)
+/**
+ * Thai: the countries whose large towns Thai readers search beyond the capitals and the world's famous cities, the
+ * neighbours and East Asia (Mandalay, Penang's George Town, Da Nang, Osaka, Busan, Kaohsiung).
+ */
+const THAI_NEAR = ['LA', 'KH', 'MM', 'MY', 'VN', 'SG', 'JP', 'KR', 'TW', 'HK', 'MO']
 
 export const RULES: Record<Lang, Rules> = {
   de: {
@@ -275,6 +305,33 @@ export const RULES: Record<Lang, Rules> = {
     regionLabel: VIETNAMESE_REGION,
     regionForms: VIETNAMESE_FORMS,
   },
+  th: {
+    script: THAI_NAME,
+    latin: false,
+    home: ['TH'],
+    abroad: THAI_ABROAD,
+    homeMinPop: 25_000,
+    near: { countries: THAI_NEAR, minPop: 1_000_000 },
+    regionsAbroad: ['US', 'GB', 'JP', 'CN', 'LA', 'KH', 'MM', 'MY', 'PS'],
+    waters: 45,
+    // The cities Thai readers know that THAI_ABROAD's thresholds leave out (Dubai, Zürich, Florence, Mecca, Houston, Nha Trang).
+    include: [
+      ...['292223', '2063523', '2078025', '3911925', '2657896', '1529102', '1815577', '2935022', '2509954'],
+      ...['2650225', '2655603', '293397', '1264527', '1269515', '99072', '124665', '418863', '3172394', '3176959', '1526384'],
+      ...['2553604', '1732752', '1734634', '1736376', '3094802', '1496747', '2013348', '104515', '105343', '109223', '170063'],
+      ...['702550', '709717', '4180439', '4684888', '4699066', '4930956', '5308655', '5391811', '5856195', '1572151', '1007311'],
+    ],
+    homeFeatures: 24,
+    // A province named like its capital: จังหวัดเชียงใหม่ beside the city เชียงใหม่; bare in a where line, as a Thai
+    // address ends (… อำเภอปาย เชียงใหม่). Bangkok is no province: the city and its region are both กรุงเทพมหานคร.
+    regionLabel: ({ shown, cc }) => (cc === 'TH' && shown !== 'กรุงเทพมหานคร' ? `จังหวัด${shown}` : undefined),
+    // A province under the geocoders' other spelling of it: Photon's and Nominatim's "Chiang Mai Province".
+    regionForms: ({ shown, english }) => {
+      if (shown === 'กรุงเทพมหานคร') return ['Bangkok Metropolis', 'Krung Thep Maha Nakhon']
+      const bare = english[0].replace(/ province$/i, '')
+      return [bare, `${bare} Province`]
+    },
+  },
   hu: {
     script: LATIN_NAME,
     latin: true,
@@ -336,6 +393,9 @@ export const ADMIN_FORMS: Partial<Record<Lang, RegExp>> = {
   ru: /^(город|посёлок|поселок|село|деревня|станица|пгт|аул) /iu,
   uk: /^(місто|селище|село) /iu,
   vi: /^(thành phố|tp\.?|thị xã|thị trấn|tỉnh|huyện|quận|xã|phường) /iu,
+  // Thai writes no space after a class noun (อำเภอปาย, เทศบาลนครเชียงใหม่). เมือง, นคร and กรุง are not here: they begin
+  // names (เมืองพล, นครปฐม, กรุงเทพมหานคร); อำเภอเมือง is the district around a province's capital, named as the town is.
+  th: /^(เทศบาลนคร|เทศบาลเมือง|เทศบาลตำบล|อำเภอเมือง|กิ่งอำเภอ|อำเภอ|ตำบล|เขต|จังหวัด|อ\.|ต\.|จ\.) ?/u,
   de: /^(Bundesstaat|Bundesland|Provinz|Präfektur|Distrikt|Departement|Département|Gouvernement|Gouvernorat|Woiwodschaft|Kanton|Region|Republik|Staat|Emirat|Bezirk|Landkreis|Kreis|Gemeinde|Stadt|Municipio) /u,
   it: /^(Provincia|Regione|Stato|Distretto|Divisione|Dipartimento|Governatorato|Prefettura|Cantone|Canton|Repubblica|Contea|Voivodato|Città-Stato|Città metropolitana|Comune|Municipio|Emirato)( autonoma| autonomo| federale)?( della| dello| delle| degli| dell[’']| dei| del| di|d[’'])? ?/iu,
 }
@@ -348,8 +408,16 @@ export function stripAdmin(name: string, lang: Lang): string {
   const admin = ADMIN_FORMS[lang]
   if (!admin) return name
   const bare = name.replace(admin, '').trim()
+  if (lang === 'th') return bare || name
   return /^(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)( |$)/iu.test(bare) ? name : bare
 }
+
+/**
+ * A Thai region abroad is named with its class noun, as Thai writes one (รัฐแคลิฟอร์เนีย, มณฑลกวางตุ้ง, จังหวัดเกียวโต,
+ * แขวงจำปาศักดิ์): bare, it reads as the town of that name (นิวยอร์ก, วอชิงตัน). A province of Thailand is bare in a
+ * where line (RULES.th.regionLabel).
+ */
+const THAI_CLASSED = /^(รัฐ|มณฑล|จังหวัด|แคว้น|แขวง|เขต|นคร|กรุง|ภาค|ดินแดน|สาธารณรัฐ|เกาะ|หมู่เกาะ|เทศบาลนคร)/u
 
 /**
  * Names a language never takes for a place abroad: in Italian, a scholarly transliteration of a Cyrillic name (Iževsk,
@@ -411,10 +479,28 @@ const ENGLISH_CLASS = /^((province|city|region|district|oblast|governorate|prefe
 const ukApostrophe = (s: string) => s.replace(/['ʼ]/g, '’')
 
 /**
+ * A Thai name as the table writes it: no zero-width or direction characters (a zero-width space marks a word break
+ * inside some of GeoNames' names), only the town's part of "เมือง, รัฐ", no qualifier in brackets after the name
+ * (ภูเก็ต (เมือง)), sara am as one letter (ำ, not nikhahit and sara aa), and no space before ฯ.
+ */
+export function thaiForm(s: string): string {
+  return s
+    .normalize('NFC')
+    .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '')
+    .split(/\s*,\s*/)[0]
+    .replace(/\s*\([^)]*\)$/u, '')
+    .replace(/\u0e4d([\u0e48-\u0e4b]?)\u0e32/g, '$1\u0e33')
+    .replace(/เเ/g, 'แ')
+    .replace(/\s+ฯ/g, 'ฯ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
  * A name as the language's table writes it: Unicode normalization, the Cyrillic apostrophe, no stress marks (GeoNames
  * marks the stress on a few names), a class word in lower case as Russian and Ukrainian write it (GeoNames writes
- * «Свердловская Область», «Тихий Океан»), Italian's typographic apostrophe (Francoforte sull’Oder, it.md), and
- * Vietnamese Đ where GeoNames writes the Icelandic Ð (Ðà Lạt).
+ * «Свердловская Область», «Тихий Океан»), Italian's typographic apostrophe (Francoforte sull’Oder, it.md),
+ * Vietnamese Đ where GeoNames writes the Icelandic Ð (Ðà Lạt), and Thai's forms (thaiForm).
  */
 export function cleanName(name: string, lang: Lang): string {
   const s = name.normalize('NFC').trim()
@@ -425,6 +511,7 @@ export function cleanName(name: string, lang: Lang): string {
       .replace(/\s*\([^)]*\)$/u, '')
       .replace(/ (Область|Край|Округ|Автономный Округ|Автономна Республіка|Океан|Море|Озеро|Залив|Затока|Пролив|Протока)(?= |$)/gu, (w) => w.toLowerCase())
   if (lang === 'it') return s.replace(/'/g, '’')
+  if (lang === 'th') return thaiForm(s)
   if (lang === 'vi') return s.replace(/Ð/g, 'Đ').replace(/ð/g, 'đ')
   return s
 }
@@ -477,6 +564,9 @@ export function displayName(
   const cleaned = (alts ?? []).map((a) => ({ ...a, name: placeForm(cleanName(a.name, lang), lang, { home, region }) }))
   let usable = cleaned
   if (rules.latin && admin) usable = usable.map((a) => ({ ...a, name: stripAdmin(a.name, lang) }))
+  // Thai: a town is named without its class noun (เทศบาลนครเชียงใหม่ and อำเภอเมืองเชียงใหม่ are เชียงใหม่), and so is a
+  // province of Thailand.
+  if (lang === 'th' && (!region || home)) usable = usable.map((a) => ({ ...a, name: stripAdmin(a.name, lang) }))
   const foreign = home ? undefined : FOREIGN_FORM[lang]
   const letters = home ? undefined : FOREIGN_LETTERS[lang]
   const theData = new Set(english.map(placeKey))
@@ -491,7 +581,7 @@ export function displayName(
     !(letters?.countries.has(cc) && letters.letters.test(n))
   const pick = (list: AltName[], asRegion: boolean, fine: (n: string) => boolean) =>
     pickName(list, (n) => ok(n) && fine(n), (n) => !rules.latin && !region && !!admin?.test(n), asRegion)
-  let picked = pick(usable, region && rules.latin, () => true)
+  let picked = (lang === 'th' && region && !home ? pick(usable, false, (n) => THAI_CLASSED.test(n)) : undefined) ?? pick(usable, region && rules.latin, () => true)
   // A Latin region's short or bare name that is a town's (Krasnodar for Region Krasnodar, Tscheljabinsk for Oblast
   // Tscheljabinsk, Columbia for Distretto di Columbia) or another region's names the wrong place: its full name.
   if (picked && region && rules.latin && avoid?.(picked)) picked = pick(cleaned, false, (n) => !avoid(n)) ?? picked
@@ -2679,6 +2769,497 @@ export const OVERRIDES: Record<Lang, Record<string, string>> = {
     'IO:Chagos Archipelago': 'Chagos-szigetek',
     'AQ:Ross Island': 'Ross-sziget',
   },
+  /**
+   * Thai. The table was read whole (2026-12-01) against th.wikipedia's article titles (through Wikidata, by GeoNames
+   * id) and the Royal Society of Thailand's spellings, by reviewers working from those sources; no native speaker has
+   * read it. The rules: a capital as the Royal Society's announcement on the names of countries, territories and
+   * capitals spells it; any other place as th.wikipedia titles it, unless the title is a respelling Thai news does not
+   * use (ฮัมบวร์ค, แอสแฟฮอน, คาร์กิว, ออแดซา: then the familiar spelling shows, ฮัมบูร์ก, อิสฟาฮาน, คาร์คิฟ, โอเดสซา, and
+   * the title finds it); a town without its class noun (นิวยอร์ก, not นครนิวยอร์ก; หาดใหญ่, not เทศบาลนครหาดใหญ่), a
+   * region abroad with one. Neutral names for contested places: ฉนวนกาซา, เวสต์แบงก์, ไครเมีย, อ่าวเปอร์เซีย, ทะเลญี่ปุ่น,
+   * ทะเลจีนใต้, เคียฟ; Cambodia's border provinces by today's common Thai names (จังหวัดพระวิหาร, จังหวัดอุดรมีชัย), the data's
+   * country left as it is.
+   */
+  th: {
+    'TH.40': 'กรุงเทพมหานคร',
+    // The Persian Gulf by either of the data's names for it.
+    ':Arabian Gulf': 'อ่าวเปอร์เซีย',
+    // The last read of the generated table (2026-12-01): two of GeoNames' names misspelt.
+    'US.NH': 'รัฐนิวแฮมป์เชียร์',
+    709717: 'โดเนตสก์',
+    // Crimea one way under each of the geocoders' names for it, never a name that assigns it.
+    'UA.11': 'ไครเมีย',
+    'UA:*Autonomous Republic of Crimea': 'ไครเมีย',
+    'UA:*Republic of Crimea': 'ไครเมีย',
+    // Towns the thresholds take that few Thai readers search (mid-size cities of China and Korea, the capitals of
+    // far territories): left as they come, to keep the table inside its 20 kB.
+    ...Object.fromEntries(
+      [
+        ...['1784658', '1787093', '1791681', '1793511', '1795270', '1798524', '1805753', '1808722', '1811103', '1812545', '2038180'],
+        ...['1799869', '3464975', '3674962', '1253573', '1842485', '1846326', '1833747', '1835553', '6940394', '1859642', '501175'],
+        ...['1587923', '292672', '3513090', '3382160', '3570675', '2139521', '935264', '921815', '4568127'],
+      ].map((id) => [id, '']),
+    ),
+    /**
+     * Thailand's towns: GeoNames' Thai name is often the village a point sits in (บ้านคลอง…), misspelt (พระไขนง), or missing; each
+     * is the district's, the municipality's or the subdistrict's name.
+     */
+    1117652: 'ตลาดใหญ่', // Ban Talat Yai
+    1117656: 'ตลาดเหนือ', // Ban Talat Nua
+    1149698: 'เพชรบุรี', // Phetchaburi
+    1150275: 'ท่ามะกา', // Tha Maka
+    1152432: 'หลังสวน', // Lang Suan
+    1154770: 'เกาะสิเหร่', // Ban Ko Sire
+    1157266: 'กมลา', // Ban Kamala
+    1157662: 'บางสะพาน', // Bang Saphan
+    1595679: 'หนองกุงศรี', // Nong Kung Si
+    1599640: 'หนองวัวซอ', // Ban Nong Wua So
+    1602708: 'บางบอน', // Ban Khlong Bang Bon
+    1603235: 'ห้วยแถลง', // Ban Huai Thalaeng
+    1604452: 'บางเสาธง', // Ban Khlong Bang Sao Thong
+    1604654: 'นากลาง', // Na Klang
+    1605279: 'ตราด', // Trat
+    1605467: 'ท่ายาง', // Tha Yang
+    1607257: 'ประโคนชัย', // Prakhon Chai
+    1607542: 'พระโขนง', // Phra Khanong
+    1607615: 'พรเจริญ', // Phon Charoen
+    1610227: 'กันทรลักษ์', // Kantharalak
+    1611424: 'ชัยบาดาล', // Chai Badan
+    1611439: 'ฉะเชิงเทรา', // Chachoengsao
+    1612696: 'ท่าข้าม', // Ban Tha Kham
+    1613284: 'เสลภูมิ', // Ban Selaphum
+    1613549: 'แสมดำ', // Ban Samae Dam
+    1614288: 'บ้านเพ', // Ban Phe
+    1614336: 'พันดอน', // Ban Phan Don
+    1617111: 'ลำลูกกา', // Ban Lam Luk Ka
+    1618177: 'ประเวศ', // Ban Khlong Prawet
+    1618363: 'บางระมาด', // Ban Khlong Bang Ramat
+    1619423: 'บางละมุง', // Bang Lamung
+    1620875: 'บางกะดี', // Ban Bang Kadi
+    1620924: 'บางบำหรุ', // Ban Bang Bamru
+    1620954: 'อ่างศิลา', // Ban Ang Sila
+    1621020: 'อรัญประเทศ', // Aranyaprathet
+    1897926: 'แหลมฉบัง', // Laem Chabang
+    1948015: 'สีคิ้ว', // Amphoe Sikhiu
+    6696291: 'วิชิต', // Wichit
+    7091861: 'ฉลอง', // Ban Chalong
+    7091912: 'รัษฎา', // Ban Ratsada
+    7503760: 'หลักสอง', // Ban Lak Song
+    7504194: 'บางแค', // Khwaeng Bang Khae
+    8205089: 'อรัญญิก', // Ban Aranyik
+    13494061: 'สามเสนใน', // Sam Sen Nai
+    13494069: 'คลองสามวา', // Khlong Sam Wa
+    13494094: 'จตุจักร', // Chatuchak subdistrict
+    /**
+     * The towns Thai readers search that the thresholds miss (a name here puts a town in the table): Thailand's small
+     * provincial seats, islands and resorts, the neighbours' border and tourist towns, Japan's and China's tourist towns,
+     * Gaza's and the West Bank's towns and Ukraine's cities in the spellings Thai news uses.
+     */
+    1611200: 'เชียงคาน', // Chiang Khan
+    1152222: 'แม่ฮ่องสอน', // Mae Hong Son
+    1151464: 'พังงา', // Phang Nga
+    1611187: 'เชียงแสน', // Chiang Saen
+    1150735: 'สังขละบุรี', // Sangkhla Buri
+    1611475: 'บึงกาฬ', // Bueng Kan
+    1621035: 'อ่างทอง', // Ang Thong
+    6698658: 'เกาะพะงัน', // Ko Pha Ngan
+    1152670: 'เกาะลันตา', // Ko Lanta
+    13590588: 'เกาะช้าง', // Ko Chang
+    8355831: 'เกาะกูด', // Ko Kut
+    1153673: 'เชียงดาว', // Chiang Dao
+    1153427: 'ฝาง', // Fang
+    1155010: 'ราไวย์', // Rawai
+    1150133: 'ทองผาภูมิ', // Thong Pha Phum
+    1149975: 'อุ้มผาง', // Umphang
+    1609479: 'เกาะสีชัง', // Ko Si Chang
+    6845590: 'ดอนเมือง', // Don Mueang
+    1151601: 'ปาย', // Pai
+    6941772: 'ป่าตอง', // Patong
+    1655559: 'หลวงพระบาง', // Luang Prabang
+    1655087: 'วังเวียง', // Vang Vieng
+    1655199: 'ท่าแขก', // Thakhèk
+    1654379: 'ปากเซ', // Pakse
+    1653316: 'สุวรรณเขต', // Savannakhet
+    1822214: 'เสียมราฐ', // Siem Reap
+    1830194: 'ปอยเปต', // Paoy Paet
+    1831112: 'กำปอด', // Kampot
+    1830468: 'เกาะกง', // Koh Kong
+    1831142: 'สีหนุวิลล์', // Sihanoukville
+    1831797: 'พระตะบอง', // Battambang
+    1295301: 'ท่าขี้เหล็ก', // Tachilek
+    1293625: 'ทวาย', // Dawei
+    1309611: 'มะริด', // Myeik
+    1302849: 'พะอัน', // Hpa-An
+    1308465: 'เมาะลำเลิง', // Mawlamyine
+    1308052: 'เมียวดี', // Myawaddy
+    1319573: 'เกาะสอง', // Kawthoung
+    1735106: 'จอร์จทาวน์', // George Town
+    1736309: 'อาโลร์เซอตาร์', // Alor Setar
+    1753004: 'ปาดังเบซาร์', // Padang Besar
+    1580541: 'ฮอยอัน', // Hoi An
+    1584071: 'ดาลัต', // Ðà Lạt
+    1568043: 'ซาปา', // Sa Pa
+    1583477: 'เดียนเบียนฟู', // Dien Bien Phu
+    1846266: 'เชจู', // Jeju City
+    2659811: 'ลูเซิร์น', // Luzern
+    2660646: 'เจนีวา', // Geneva
+    5506956: 'ลาสเวกัส', // Las Vegas
+    4164138: 'ไมแอมี', // Miami
+    5809844: 'ซีแอตเทิล', // Seattle
+    4167147: 'ออร์แลนโด', // Orlando
+    1275389: 'พุทธคยา', // Bodh Gaya
+    1253405: 'พาราณสี', // Varanasi
+    1279259: 'อาครา', // Agra
+    1282898: 'โปขรา', // Pokhara
+    281133: 'กาซา', // Gaza
+    281102: 'ราฟาห์', // Rafaḩ
+    281124: 'คานยูนิส', // Khān Yūnis
+    282239: 'รามัลลาห์', // Ramallah
+    284315: 'เบธเลเฮม', // Bethlehem
+    285066: 'เฮบรอน', // Hebron
+    282615: 'นาบลุส', // Nablus
+    294801: 'ไฮฟา', // Haifa
+    693805: 'ซิมเฟโรโปล', // Simferopol
+    688533: 'ยัลตา', // Yalta
+    706448: 'เคอร์ซอน', // Kherson
+    709930: 'ดนีโปร', // Dnipro
+    702658: 'ลูฮันสก์', // Luhansk
+    711350: 'บูชา', // Bucha
+    706483: 'คาร์คิฟ', // Kharkiv
+    694423: 'เซวัสโตโปล', // Sevastopol
+    701822: 'มารีอูโปล', // Mariupol
+    713174: 'บัคมุต', // Bakhmut
+    1621177: 'ยกยาการ์ตา', // Yogyakarta
+    1650357: 'บันดุง', // Bandung
+    1645528: 'เด็นปาซาร์', // Denpasar
+    1622846: 'อูบุด', // Ubud
+    1717512: 'เซบู', // Cebu City
+    1715348: 'ดาเวา', // Davao
+    1241622: 'แคนดี', // Kandy
+    1855612: 'นาระ', // Nara-shi
+    1856035: 'นาฮะ', // Naha
+    1856177: 'นางาซากิ', // Nagasaki
+    1860243: 'คานาซาวะ', // Kanazawa
+    1850892: 'ทากายามะ', // Takayama
+    2130188: 'ฮาโกดาเตะ', // Hakodate
+    1855395: 'นิกโก', // Nikkō
+    2128574: 'โอตารุ', // Otaru
+    1860672: 'คามากูระ', // Kamakura
+    1863357: 'ฮาโกเนะ', // Hakone
+    1864750: 'เบ็ปปุ', // Beppu
+    2130306: 'ฟูราโนะ', // Furano
+    1841603: 'คย็องจู', // Gyeongju
+    1674504: 'ฮวาเหลียน', // Hualien City
+    1678836: 'เจียอี้', // Chiayi City
+    1819609: 'เกาลูน', // Kowloon
+    1813171: 'จางเจียเจี้ย', // Zhangjiajie
+    1814093: 'ต้าหลี่', // Dali
+    1280849: 'คัชการ์', // Kashgar
+    1809498: 'กุ้ยหลิน', // Guilin
+    1813253: 'ลี่เจียง', // Lijiang
+    1796556: 'ซานย่า', // Sanya
+    1790645: 'เซี่ยเหมิน', // Xiamen
+    1280737: 'ลาซา', // Lhasa
+    3164603: 'เวนิส', // Venice
+    3173435: 'มิลาน', // Milan
+    3170647: 'ปิซา', // Pisa
+    2766824: 'ซาลซ์บูร์ก', // Salzburg
+    2990440: 'นิส', // Nice
+    2996944: 'ลียง', // Lyon
+    2643123: 'แมนเชสเตอร์', // Manchester
+    2644210: 'ลิเวอร์พูล', // Liverpool
+    2640729: 'ออกซฟอร์ด', // Oxford
+    2653941: 'เคมบริดจ์', // Cambridge
+    2747891: 'รอตเทอร์ดาม', // Rotterdam
+    6204696: 'ควีนส์ทาวน์', // Queenstown
+    6173331: 'แวนคูเวอร์', // Vancouver
+    360502: 'ลักซอร์', // Luxor
+    1157290: '', // Ban I Chang
+    /**
+     * Thailand's features: a dam GeoNames names as its neighbour (Lam Takhong), a misspelt one (เขึ่อนภูมิพล), the airports and
+     * islands as th.wikipedia titles them.
+     */
+    1596352: 'ท่าอากาศยานนานาชาติขอนแก่น', // Khon Kaen Airport
+    1116869: 'ท่าอากาศยานเชียงใหม่', // Chiang Mai International Airport
+    6452619: 'ท่าอากาศยานแม่ฟ้าหลวง เชียงราย', // Mae Fah Luang-Chiang Rai International Airport
+    1609200: 'เขื่อนลำตะคอง', // Lam Takhong Dam
+    1151226: 'เขื่อนภูมิพล', // Khuean Bhumibol
+    1152349: 'เกาะลิบง', // Ko Ta Libong
+    8593784: 'สะพานพระราม 6', // Rama VI Bridge
+    1158425: 'ทะเลอันดามัน', // Andaman Sea
+    1116071: 'เขาหลวง', // Khao Luang
+    /**
+     * Asia's towns: Japan's in the Royal Society's transliteration th.wikipedia uses (GeoNames has an older syllable-by-syllable
+     * one: โยะโกะฮะมะ, นะโงะยะ), China's and Korea's likewise, the neighbours' by the names Thai uses.
+     */
+    2034937: 'เฉิ่นหยาง', // Shenyang
+    1269843: 'ไฮเดอราบาด', // Hyderabad
+    1277333: 'เบงคลูรู', // Bengaluru
+    1279233: 'อะห์มดาบาด', // Ahmedabad
+    1848354: 'โยโกฮามะ', // Yokohama
+    1853909: 'โอซากะ', // Osaka
+    1856057: 'นาโงยะ', // Nagoya
+    1857910: 'เกียวโต', // Kyoto
+    1858421: 'คูมาโมโตะ', // Kumamoto
+    1860827: 'คาโงชิมะ', // Kagoshima
+    1862415: 'ฮิโรชิมะ', // Hiroshima
+    1863967: 'ฟูกูโอกะ', // Fukuoka
+    2111149: 'เซ็นได', // Sendai
+    2128295: 'ซัปโปโระ', // Sapporo
+    1835235: 'แทจ็อน', // Daejeon
+    6611854: 'เนปยีดอ', // Nay Pyi Taw
+    1821274: 'มาเก๊า', // Macau
+    1282027: 'มาเล', // Male
+    1733432: 'โกตากีนาบาลู', // Kota Kinabalu
+    1734759: 'มะละกา', // Malacca
+    1880252: 'สิงคโปร์', // Singapore
+    1668355: 'ไถหนาน', // Tainan
+    1668399: 'ไถจง', // Taichung
+    1673820: 'เกาสฺยง', // Kaohsiung
+    12908892: 'ซินเป่ย์', // New Taipei City
+    1566083: 'นครโฮจิมินห์', // Ho Chi Minh City
+    1583992: 'ดานัง', // Da Nang
+    1586203: 'เกิ่นเทอ', // Cần Thơ
+    /**
+     * The rest of the world's towns: every capital by the Royal Society's announcement on the names of countries, territories
+     * and capitals, the large towns by th.wikipedia's titles (นิวยอร์ก without นคร, แซนแฟรนซิสโก), GeoNames having none for
+     * many (Istanbul, Baghdad, Washington).
+     */
+    3041563: 'อันดอร์ราลาเวลลา', // Andorra la Vella
+    3576022: 'เซนต์จอนส์', // Saint John’s
+    3469058: 'บราซิเลีย', // Brasília
+    6077243: 'มอนทรีออล', // Montréal
+    2389853: 'บังกี', // Bangui
+    2260535: 'บราซาวีล', // Brazzaville
+    426272: 'กีเตกา', // Gitega
+    3374036: 'บริดจ์ทาวน์', // Bridgetown
+    2925533: 'แฟรงก์เฟิร์ต', // Frankfurt am Main
+    3492908: 'ซานโตโดมิงโก', // Santo Domingo
+    344979: 'แอดดิสอาบาบา', // Addis Ababa
+    2995469: 'มาร์แซย์', // Marseille
+    611717: 'ทบิลิซี', // Tbilisi
+    2422465: 'โกนากรี', // Conakry
+    98182: 'แบกแดด', // Baghdad
+    3489854: 'คิงส์ตัน', // Kingston
+    1526273: 'อัสตานา', // Astana
+    3042030: 'วาดุซ', // Vaduz
+    2993458: 'โมนาโก', // Monaco
+    618426: 'คีชีเนา', // Chisinau
+    2460596: 'บามาโก', // Bamako
+    2193733: 'ออกแลนด์', // Auckland
+    683506: 'บูคาเรสต์', // Bucharest
+    792680: 'เบลเกรด', // Belgrade
+    379252: 'คาร์ทูม', // Khartoum
+    3383330: 'ปารามาริโบ', // Paramaribo
+    373303: 'จูบา', // Juba
+    2427123: 'เอ็นจาเมนา', // N'Djamena
+    1221874: 'ดูชานเบ', // Dushanbe
+    323777: 'อันทัลยา', // Antalya
+    745044: 'อิสตันบูล', // Istanbul
+    698740: 'โอเดสซา', // Odesa
+    4140963: 'วอชิงตัน ดี.ซี.', // Washington
+    5128581: 'นิวยอร์ก', // New York City
+    5391959: 'แซนแฟรนซิสโก', // San Francisco
+    6691831: 'นครวาติกัน', // Vatican City
+    786714: 'พริสตีนา', // Pristina
+    71137: 'ซานา', // Sanaa
+    /**
+     * Regions abroad, one pattern a country, each with its class noun: รัฐ (the US, Malaysia, Myanmar's states), จังหวัด (Japan,
+     * Cambodia), มณฑล and เขตปกครองตนเอง (China), แขวง (Laos), ภาค (Myanmar's regions); the UK's four bare.
+     */
+    'CN.14': 'เขตปกครองตนเองทิเบต', // Tibet
+    'CN.06': 'มณฑลชิงไห่', // Qinghai
+    'CN.13': 'เขตปกครองตนเองซินเจียงอุยกูร์', // Xinjiang
+    'CN.02': 'มณฑลเจ้อเจียง', // Zhejiang
+    'CN.29': 'มณฑลยูนนาน', // Yunnan
+    'CN.28': 'นครเทียนจิน', // Tianjin
+    'CN.32': 'มณฑลเสฉวน', // Sichuan
+    'CN.24': 'มณฑลชานซี', // Shanxi
+    'CN.23': 'นครเซี่ยงไฮ้', // Shanghai
+    'CN.25': 'มณฑลชานตง', // Shandong
+    'CN.26': 'มณฑลฉ่านซี', // Shaanxi
+    'CN.21': 'เขตปกครองตนเองหนิงเซี่ยหุย', // Ningxia
+    'CN.03': 'มณฑลเจียงซี', // Jiangxi
+    'CN.04': 'มณฑลเจียงซู', // Jiangsu
+    'CN.11': 'มณฑลหูหนาน', // Hunan
+    'CN.12': 'มณฑลหูเป่ย์', // Hubei
+    'CN.09': 'มณฑลเหอหนาน', // Henan
+    'CN.10': 'มณฑลเหอเป่ย์', // Hebei
+    'CN.31': 'มณฑลไหหลำ', // Hainan
+    'CN.18': 'มณฑลกุ้ยโจว', // Guizhou
+    'CN.16': 'เขตปกครองตนเองกว่างซีจ้วง', // Guangxi
+    'CN.30': 'มณฑลกวางตุ้ง', // Guangdong
+    'CN.15': 'มณฑลกานซู่', // Gansu
+    'CN.33': 'นครฉงชิ่ง', // Chongqing
+    'CN.01': 'มณฑลอานฮุย', // Anhui
+    'CN.20': 'เขตปกครองตนเองมองโกเลียใน', // Inner Mongolia
+    'CN.19': 'มณฑลเหลียวหนิง', // Liaoning
+    'CN.05': 'มณฑลจี๋หลิน', // Jilin
+    'CN.08': 'มณฑลเฮย์หลงเจียง', // Heilongjiang
+    'CN.22': 'นครปักกิ่ง', // Beijing
+    'GB.SCT': 'สกอตแลนด์', // Scotland
+    'GB.NIR': 'ไอร์แลนด์เหนือ', // Northern Ireland
+    'GB.ENG': 'อังกฤษ', // England
+    'JP.43': 'จังหวัดวากายามะ', // Wakayama
+    'JP.40': 'กรุงโตเกียว', // Tokyo
+    'JP.12': 'จังหวัดฮกไกโด', // Hokkaido
+    'KH.19': 'จังหวัดตาแก้ว', // Takeo
+    'KH.27': 'จังหวัดอุดรมีชัย', // Ŏtâr Méanchey
+    'KH.24': 'จังหวัดเสียมราฐ', // Siem Reap
+    'KH.22': 'ราชธานีพนมเปญ', // Phnom Penh
+    'KH.10': 'จังหวัดมณฑลคีรี', // Mondolkiri
+    'KH.09': 'จังหวัดกระแจะ', // Kratie
+    'KH.26': 'จังหวัดแกบ', // Kep
+    'KH.03': 'จังหวัดกำปงฉนัง', // Kampong Chhnang
+    'KH.28': 'จังหวัดพระสีหนุ', // Preah Sihanouk
+    'KH.31': 'จังหวัดตะโบงคมุม', // Tboung Khmum
+    'LA.14': 'แขวงเชียงขวาง', // Xiangkhoang
+    'LA.13': 'แขวงไชยบุรี', // Xiagnabouli
+    'LA.18': 'แขวงพงสาลี', // Phôngsali
+    'LA.07': 'แขวงอุดมไซ', // Oudômxai
+    'LA.16': 'แขวงหลวงน้ำทา', // Loungnamtha
+    'LA.03': 'แขวงหัวพัน', // Houaphan
+    'LA.01': 'แขวงอัตตะปือ', // Attapu
+    'LA.26': 'แขวงเซกอง', // Xékong
+    'LA.28': 'แขวงไชยสมบูรณ์', // Xaisomboun
+    'MM.01': 'รัฐยะไข่', // Rakhine
+    'MM.13': 'รัฐมอญ', // Mon
+    'MM.15': 'ภาคมะเกว', // Magway
+    'MM.03': 'ภาคอิรวดี', // Ayeyarwady
+    'MM.18': 'ดินแดนสหภาพเนปยีดอ', // Nay Pyi Taw
+    'MY.04': 'รัฐมะละกา', // Melaka
+    'MY.14': 'ดินแดนสหพันธ์กัวลาลัมเปอร์', // Kuala Lumpur
+    'MY.15': 'ดินแดนสหพันธ์ลาบวน', // Labuan
+    'MY.17': 'ดินแดนสหพันธ์ปูตราจายา', // Putrajaya
+    'PS.WE': 'เวสต์แบงก์', // West Bank
+    'US.DC': 'วอชิงตัน ดี.ซี.', // District of Columbia
+    'US.GA': 'รัฐจอร์เจีย', // Georgia
+    /**
+     * The landmarks and the seas: GeoNames has no Thai name for most seas (ทะเลเมดิเตอร์เรเนียน, อ่าวเปอร์เซีย, ทะเลญี่ปุ่น) and for
+     * half the landmarks, and matched a few to a neighbour (the Moai to Easter Island, Mecca to the Kaaba).
+     */
+    'AE:Burj Khalifa': 'เบิร์จคาลิฟา', // Burj Khalifa
+    'VA:Vatican City': 'นครวาติกัน', // Vatican City
+    'CN:Great Wall of China': 'กำแพงเมืองจีน', // Great Wall of China
+    'CN:Forbidden City': 'พระราชวังต้องห้าม', // Forbidden City
+    'BR:Christ the Redeemer': 'กริชตูเรเดงโตร์', // Christ the Redeemer
+    'ES:Sagrada Família': 'ซากราดาฟามิลิอา', // Sagrada Família
+    'GR:Acropolis': 'อะโครโพลิส', // Acropolis
+    'IT:Leaning Tower of Pisa': 'หอเอนปิซา', // Leaning Tower of Pisa
+    'RU:Kremlin': 'เครมลินแห่งมอสโก', // Kremlin
+    'DE:Brandenburg Gate': 'ประตูบรันเดินบวร์ค', // Brandenburg Gate
+    'US:Mount Rushmore': 'ภูเขารัชมอร์', // Mount Rushmore
+    'US:Hollywood Sign': 'ป้ายฮอลลีวูด', // Hollywood Sign
+    'US:Space Needle': 'สเปซนีเดิล', // Space Needle
+    'US:Gateway Arch': 'เกตเวย์อาร์ช', // Gateway Arch
+    'SG:Marina Bay Sands': 'มารีนาเบย์แซนส์', // Marina Bay Sands
+    'MY:Petronas Towers': 'ตึกแฝดเปโตรนาส', // Petronas Towers
+    'KH:Angkor Thom': 'นครธม', // Angkor Thom
+    'ID:Borobudur': 'บุโรพุทโธ', // Borobudur
+    'MX:Chichén Itzá': 'ชิเชนอิตซา', // Chichén Itzá
+    'MX:Teotihuacan': 'เตโอตีวากัน', // Teotihuacan
+    'EG:Great Sphinx of Giza': 'มหาสฟิงซ์', // Great Sphinx of Giza
+    'EG:Valley of the Kings': 'หุบเขากษัตริย์', // Valley of the Kings
+    'EG:Abu Simbel': 'อาบูซิมเบล', // Abu Simbel
+    'CL:Moai': 'โมอาย', // Moai
+    'TR:Hagia Sophia': 'ฮาเกียโซเฟีย', // Hagia Sophia
+    'SA:Mecca': 'มักกะฮ์', // Mecca
+    'IL:Western Wall': 'กำแพงประจิม', // Western Wall
+    'GB:Hyde Park': 'ไฮด์พาร์ก', // Hyde Park
+    'CA:Stanley Park': 'สแตนลีย์พาร์ก', // Stanley Park
+    'US:Golden Gate Park': 'โกลเดนเกตพาร์ก', // Golden Gate Park
+    'US:Disneyland': 'ดิสนีย์แลนด์', // Disneyland
+    'US:Walt Disney World': 'วอลต์ดิสนีย์เวิลด์', // Walt Disney World
+    'US:Burning Man': 'เบิร์นนิงแมน', // Burning Man
+    'US:Apple Park': 'แอปเปิลพาร์ก', // Apple Park
+    'BR:Maracanã': 'สนามกีฬามารากานัง', // Maracanã
+    'SG:Changi Airport': 'ท่าอากาศยานชางงีสิงคโปร์', // Changi Airport
+    'US:Hartsfield–Jackson Airport': 'ท่าอากาศยานนานาชาติฮาร์ตสฟีลด์-แจ็กสัน แอตแลนตา', // Hartsfield–Jackson Airport
+    'NL:Schiphol': 'ท่าอากาศยานอัมสเตอร์ดัมสคิปโฮล', // Schiphol
+    'US:Cape Canaveral': 'แหลมคะแนเวอรัล', // Cape Canaveral
+    'US:Starbase': 'สตาร์เบส', // Starbase
+    'US:Vandenberg Space Force Base': 'ฐานทัพอวกาศแวนเดนเบิร์ก', // Vandenberg Space Force Base
+    'KZ:Baikonur Cosmodrome': 'ท่าอวกาศยานบัยโกเงอร์', // Baikonur Cosmodrome
+    'GF:Guiana Space Centre': 'ศูนย์อวกาศเกียนา', // Guiana Space Centre
+    'AU:Pine Gap': 'ไพน์แก็ป', // Pine Gap
+    'CU:Guantanamo Bay': 'อ่าวกวนตานาโม', // Guantanamo Bay
+    'JP:Fukushima Daiichi': 'โรงไฟฟ้านิวเคลียร์ฟูกูชิมะไดอิจิ', // Fukushima Daiichi
+    'UA:Pripyat': 'ปรือปิยัจ', // Pripyat
+    'MH:Bikini Atoll': 'บิกีนีอะทอลล์', // Bikini Atoll
+    'SJ:Svalbard Global Seed Vault': 'ห้องนิรภัยเมล็ดพันธุ์โลกสฟาลบาร์', // Svalbard Global Seed Vault
+    'AQ:McMurdo Station': 'สถานีแมกเมอร์โด', // McMurdo Station
+    'OM:Strait of Hormuz': 'ช่องแคบฮอร์มุซ', // Strait of Hormuz
+    'PK:K2': 'เขาเคทู', // K2
+    'US:Denali': 'เขาเดนาลี', // Denali
+    'TZ:Mount Kilimanjaro': 'ยอดเขาคิลิมันจาโร', // Mount Kilimanjaro
+    'US:Mount Rainier': 'ภูเขาเรเนียร์', // Mount Rainier
+    'US:Mauna Kea': 'เมานาเคอา', // Mauna Kea
+    'ID:Krakatoa': 'ภูเขาไฟกรากะตัว', // Krakatoa
+    'PH:Mount Pinatubo': 'เขาปีนาตูโบ', // Mount Pinatubo
+    'IS:Eyjafjallajökull': 'เอยาฟยาตลาเยอคุตล์', // Eyjafjallajökull
+    'US:Half Dome': 'ฮาล์ฟโดม', // Half Dome
+    'US:Yosemite Valley': 'หุบเขาโยเซมิตี', // Yosemite Valley
+    'US:Yellowstone': 'อุทยานแห่งชาติเยลโลว์สโตน', // Yellowstone
+    'US:Death Valley': 'เดทแวลลีย์', // Death Valley
+    'US:Bonneville Salt Flats': 'ที่ราบเกลือบอนเนวิลล์', // Bonneville Salt Flats
+    'BO:Salar de Uyuni': 'ซาลาร์เดอูยูนี', // Salar de Uyuni
+    'AU:Ayers Rock': 'อูลูรู', // Ayers Rock
+    'MR:Eye of the Sahara': 'ดวงตาแห่งสะฮารา', // Eye of the Sahara
+    'AU:Great Barrier Reef': 'เกรตแบร์ริเออร์รีฟ', // Great Barrier Reef
+    'VN:Ha Long Bay': 'อ่าวหะล็อง', // Ha Long Bay
+    'EC:Galápagos Islands': 'หมู่เกาะกาลาปาโกส', // Galápagos Islands
+    'AR:Iguazu Falls': 'น้ำตกอีกวาซู', // Iguazu Falls
+    'VE:Angel Falls': 'น้ำตกเอนเจล', // Angel Falls
+    'RU:Lake Baikal': 'ทะเลสาบไบคาล', // Lake Baikal
+    'KZ:Aral Sea': 'ทะเลอารัล', // Aral Sea
+    'US:Lake Tahoe': 'ทะเลสาบทาโฮ', // Lake Tahoe
+    'TR:Cappadocia': 'แคปพาโดเชีย', // Cappadocia
+    'NZ:Milford Sound': 'มิลฟอร์ดซาวด์', // Milford Sound
+    'BR:Amazon River': 'แม่น้ำแอมะซอน', // Amazon River
+    'BE:Ghent': 'เกนต์', // Ghent
+    'IN:Gurgaon': 'คุรุคราม', // Gurgaon
+    'DE:Constance': 'ค็อนชตันทซ์', // Constance
+    'DK:Aarhus': 'ออร์ฮูส', // Aarhus
+    'DE:Freiburg im Breisgau': 'ไฟรบวร์คอิมไบรส์เกา', // Freiburg im Breisgau
+    'MD:Kishinev': 'คีชีเนา', // Kishinev
+    'US:NYC': 'นิวยอร์ก', // NYC
+    'DE:Frankfurt': 'แฟรงก์เฟิร์ต', // Frankfurt
+    'RU:Nizhny Novgorod': 'นิจนีนอฟโกรอด', // Nizhny Novgorod
+    ':Arctic Ocean': 'มหาสมุทรอาร์กติก', // Arctic Ocean
+    ':Southern Ocean': 'มหาสมุทรใต้', // Southern Ocean
+    ':Mediterranean Sea': 'ทะเลเมดิเตอร์เรเนียน', // Mediterranean Sea
+    ':Caspian Sea': 'ทะเลแคสเปียน', // Caspian Sea
+    ':Red Sea': 'ทะเลแดง', // Red Sea
+    ':Persian Gulf': 'อ่าวเปอร์เซีย', // Persian Gulf
+    ':Arabian Sea': 'ทะเลอาหรับ', // Arabian Sea
+    ':East China Sea': 'ทะเลจีนตะวันออก', // East China Sea
+    ':Yellow Sea': 'ทะเลเหลือง', // Yellow Sea
+    ':Sea of Japan': 'ทะเลญี่ปุ่น', // Sea of Japan
+    ':Baltic Sea': 'ทะเลบอลติก', // Baltic Sea
+    ':North Sea': 'ทะเลเหนือ', // North Sea
+    ':Gulf of Mexico': 'อ่าวเม็กซิโก', // Gulf of Mexico
+    ':English Channel': 'ช่องแคบอังกฤษ', // English Channel
+    ':Aegean Sea': 'ทะเลอีเจียน', // Aegean Sea
+    ':Adriatic Sea': 'ทะเลเอเดรียติก', // Adriatic Sea
+    ':Sea of Azov': 'ทะเลอะซอฟ', // Sea of Azov
+    ':Bering Sea': 'ทะเลเบริง', // Bering Sea
+    ':White Sea': 'ทะเลขาว', // White Sea
+    ':Barents Sea': 'ทะเลแบเร็นตส์', // Barents Sea
+    ':Gulf of Aden': 'อ่าวเอเดน', // Gulf of Aden
+    ':Gulf of Thailand': 'อ่าวไทย', // Gulf of Thailand
+    ':Gulf of Tonkin': 'อ่าวตังเกี๋ย', // Gulf of Tonkin
+    ':Andaman Sea': 'ทะเลอันดามัน', // Andaman Sea
+    ':Strait of Gibraltar': 'ช่องแคบยิบรอลตาร์', // Strait of Gibraltar
+    ':Ionian Sea': 'ทะเลไอโอเนียน', // Ionian Sea
+    ':Bay of Biscay': 'อ่าวบิสเคย์', // Bay of Biscay
+    ':Sea of Marmara': 'ทะเลมาร์มะรา', // Sea of Marmara
+    ':Gulf of Finland': 'อ่าวฟินแลนด์', // Gulf of Finland
+    ':Kara Sea': 'ทะเลคารา', // Kara Sea
+    ':Laptev Sea': 'ทะเลลัปเตฟ', // Laptev Sea
+    ':Gulf of Bothnia': 'อ่าวบอทเนีย', // Gulf of Bothnia
+    ':Coral Sea': 'ทะเลคอรัล', // Coral Sea
+    ':Tasman Sea': 'ทะเลแทสมัน', // Tasman Sea
+  },
 }
 
 /**
@@ -2792,5 +3373,189 @@ export const ALIASES: Record<Lang, Record<string, readonly string[]>> = {
     'IL:Western Wall': ['Nyugati fal'],
     ':Arctic Ocean': ['Északi-Jeges-tenger'],
     ':Bay of Biscay': ['Biscayai-öböl'],
+  },
+  /**
+   * Thai: the spellings readers type that the label is not (ซานฟรานซิสโก for แซนแฟรนซิสโก, โอซาก้า, กวางเจา, มอสโคว์; a
+   * tone mark, ์ or ็ more or less needs none: the search folds them), th.wikipedia's title where the label is the
+   * familiar spelling (กือยิว, คาร์กิว, ออแดซา), the everyday names of Thailand's towns (โคราช, แปดริ้ว, ปากน้ำโพ, บางกอก)
+   * and airports (สนามบิน…), and former names (ไซ่ง่อน, บอมเบย์, ร่างกุ้ง). A name without its class noun needs no entry
+   * either (แคลิฟอร์เนีย finds รัฐแคลิฟอร์เนีย: exonymSearch.ts thaiBare).
+   */
+  th: {
+    // The landing's copy names it แอเรีย 51 (src/i18n/th/places.ts); th.wikipedia's title finds it.
+    'US:Area 51': ['พื้นที่ 51'],
+    // Bangkok as it is most often typed: กรุงเทพฯ (and กรุงเทพ, which the search reads the same) is the whole name to a
+    // reader, so it is one here, and the search asks no network for it.
+    1609350: ['กรุงเทพฯ', 'บางกอก', 'กทม'],
+    1156046: ['นาสาร'], // Ban Na San
+    1607532: ['อยุธยา'], // Phra Nakhon Si Ayutthaya
+    1608527: ['ปากน้ำโพ'], // Nakhon Sawan
+    1608529: ['โคราช'], // Nakhon Ratchasima
+    1610227: ['กันทรลักษณ์'], // Kantharalak
+    1611424: ['ลำนารายณ์'], // Chai Badan
+    1611439: ['แปดริ้ว'], // Chachoengsao
+    1621020: ['อรัญญประเทศ'], // Aranyaprathet
+    7026897: ['สาธร'], // Sathon
+    1822214: ['เสียมเรียบ'], // Siem Reap
+    1831112: ['กำปอต'], // Kampot
+    1830468: ['เขมรภูมินทร์'], // Koh Kong
+    1831142: ['พระสีหนุ'], // Sihanoukville
+    1308465: ['มะละแหม่ง'], // Mawlamyine
+    1736309: ['อลอร์สตาร์'], // Alor Setar
+    1584071: ['ด่าหลัต'], // Ðà Lạt
+    1846266: ['เจจู'], // Jeju City
+    4164138: ['ไมอามี'], // Miami
+    1253405: ['วาราณสี'], // Varanasi
+    1279259: ['อัครา'], // Agra
+    281102: ['เราะฟะห์'], // Rafaḩ
+    281124: ['ข่านยูนิส'], // Khān Yūnis
+    282239: ['รอมัลลอฮ์'], // Ramallah
+    285066: ['เฮโบรน'], // Hebron
+    693805: ['ซิมเฟโรปอล'], // Simferopol
+    688533: ['ยอลตา'], // Yalta
+    706448: ['แคร์ซอน'], // Kherson
+    709930: ['ดนีปรอ'], // Dnipro
+    706483: ['คาร์กิว'], // Kharkiv
+    694423: ['เซวัสโตปอล'], // Sevastopol
+    701822: ['มารีอูปอล'], // Mariupol
+    1715348: ['ดาเบา'], // Davao
+    1241622: ['กัณฏิ'], // Kandy
+    2766824: ['ซัลทซ์บวร์ค'], // Salzburg
+    'TH:Suvarnabhumi Airport': ['สนามบินสุวรรณภูมิ'], // Suvarnabhumi Airport
+    'TH:Don Mueang International Airport': ['สนามบินดอนเมือง'], // Don Mueang International Airport
+    'TH:Phuket International Airport': ['สนามบินภูเก็ต'], // Phuket International Airport
+    'TH:U-Tapao International Airport': ['สนามบินอู่ตะเภา', 'ท่าอากาศยานอู่ตะเภา'], // U-Tapao International Airport
+    'TH:Khon Kaen Airport': ['ท่าอากาศยานขอนแก่น', 'สนามบินขอนแก่น'], // Khon Kaen Airport
+    'TH:Chiang Mai International Airport': ['ท่าอากาศยานนานาชาติเชียงใหม่', 'สนามบินเชียงใหม่'], // Chiang Mai International Airport
+    'TH:Mae Fah Luang-Chiang Rai International Airport': ['ท่าอากาศยานนานาชาติแม่ฟ้าหลวง เชียงราย', 'สนามบินเชียงราย', 'ท่าอากาศยานเชียงราย', 'สนามบินแม่ฟ้าหลวง'], // Mae Fah Luang-Chiang Rai International Airport
+    'TH:Khuean Bhumibol': ['เขื่อนยันฮี'], // Khuean Bhumibol
+    'TH:Ko Ta Libong': ['เกาะตะลิบง'], // Ko Ta Libong
+    'TH:Rama VI Bridge': ['สะพานพระรามหก'], // Rama VI Bridge
+    'TH:Wat Phra Kaew': ['วัดพระแก้ว'], // Wat Phra Kaew
+    'TH:Ko Pha-ngan': ['เกาะพงัน'], // Ko Pha-ngan
+    'TH:Phi Phi Islands': ['เกาะพีพี'], // Phi Phi Islands
+    'TH:Trat Airport': ['สนามบินตราด'], // Trat Airport
+    'TH:Ranong Airport': ['สนามบินระนอง'], // Ranong Airport
+    'TH:Narathiwat Airport': ['สนามบินนราธิวาส'], // Narathiwat Airport
+    1792947: ['เทียนสิน'], // Tianjin
+    1799962: ['นานกิง'], // Nanjing
+    1808926: ['หังโจว'], // Hangzhou
+    1809858: ['กวางเจา'], // Guangzhou
+    1814906: ['จุงกิง'], // Chongqing
+    1816670: ['เป่ย์จิง'], // Beijing
+    2034937: ['เสิ่นหยาง'], // Shenyang
+    1275004: ['กัลกัตตา'], // Kolkata
+    1275339: ['บอมเบย์'], // Mumbai
+    1264527: ['มัทราส'], // Chennai
+    1277333: ['บังคาลอร์'], // Bengaluru
+    1279233: ['อาห์เมดาบัด'], // Ahmedabad
+    1269515: ['ไจปูร์'], // Jaipur
+    1259229: ['ปูเน'], // Pune
+    1848354: ['โยโกฮาม่า'], // Yokohama
+    1853909: ['โอซาก้า'], // Osaka
+    1856057: ['นาโกย่า'], // Nagoya
+    1862415: ['ฮิโรชิม่า'], // Hiroshima
+    1863967: ['ฟุกุโอกะ'], // Fukuoka
+    1835235: ['แดจอน'], // Daejeon
+    1835329: ['แดกู'], // Daegu
+    1838524: ['พูซาน'], // Busan
+    1841811: ['กวางจู'], // Gwangju
+    1651944: ['เวียงจันทร์'], // Vientiane
+    1298824: ['ร่างกุ้ง'], // Yangon
+    6611854: ['เนปิดอว์'], // Nay Pyi Taw
+    1732752: ['โจโฮร์บะฮ์รู'], // Johor Bahru
+    1733432: ['โกตาคินาบาลู'], // Kota Kinabalu
+    1734634: ['อีโปะฮ์'], // Ipoh
+    1283240: ['กาฐมัณฑุ'], // Kathmandu
+    1673820: ['เกาสง'], // Kaohsiung
+    12908892: ['นิวไทเป'], // New Taipei City
+    1566083: ['ไซ่ง่อน'], // Ho Chi Minh City
+    1572151: ['นาตรัง'], // Nha Trang
+    1583992: ['ด่าหนัง'], // Da Nang
+    1586203: ['กานโธ'], // Cần Thơ
+    3448439: ['เซาเปาโล'], // São Paulo
+    3451190: ['ริโอเดจาเนโร'], // Rio de Janeiro
+    625144: ['มินสค์'], // Minsk
+    6077243: ['มอนทรีอัล'], // Montréal
+    6167865: ['โตรอนโต'], // Toronto
+    2657896: ['ซูริค'], // Zürich
+    3871336: ['ซานติอาโก'], // Santiago
+    3553478: ['อาบานา'], // Havana
+    2867714: ['มิวนิค'], // Munich
+    2911298: ['ฮัมบวร์ค'], // Hamburg
+    2925533: ['แฟรงค์เฟิร์ต'], // Frankfurt am Main
+    361058: ['อเล็กซานเดรีย'], // Alexandria
+    344979: ['อาดดิสอาบาบา'], // Addis Ababa
+    2650225: ['เอดินเบิร์ก'], // Edinburgh
+    611717: ['ทบิลีซี'], // Tbilisi
+    2422465: ['โคนาครี'], // Conakry
+    124665: ['แมชแฮด'], // Mashhad
+    418863: ['เอสแฟฮอน'], // Isfahan
+    3176959: ['ฟิเรนเซ'], // Florence
+    1526273: ['นูร์-ซุลตัน'], // Astana
+    1526384: ['อัลมาเตอ'], // Almaty
+    2274895: ['มอนโรเวีย'], // Monrovia
+    2553604: ['คาซาบลังกา'], // Casablanca
+    1070940: ['อันตานานารีโว'], // Antananarivo
+    2377450: ['นูอากช็อต'], // Nouakchott
+    1040652: ['มาปูตู'], // Maputo
+    2332459: ['ลากอส'], // Lagos
+    2193733: ['โอ๊คแลนด์'], // Auckland
+    3439389: ['อาซุนซิออน'], // Asunción
+    498817: ['เซนต์ปีเตอส์เบิร์ก'], // Saint Petersburg
+    524901: ['มอสโคว์'], // Moscow
+    104515: ['เมกกะ'], // Makkah
+    105343: ['เจดดาห์'], // Jeddah
+    108410: ['รียาด'], // Riyadh
+    109223: ['เมดินา'], // Madinah
+    2427123: ['อึนจาเมนา'], // N'Djamena
+    323777: ['อันตัลยา'], // Antalya
+    698740: ['ออแดซา'], // Odesa
+    702550: ['ลวิว'], // Lviv
+    703448: ['กือยิว'], // Kyiv
+    709717: ['ดอแนตสก์'], // Donetsk
+    1653316: ['สะหวันนะเขต'], // Savannakhet, as Lao says it; the province is แขวงสุวรรณเขต
+    4684888: ['ดัลลัส'], // Dallas
+    5368361: ['ลอสแองเจลิส'], // Los Angeles
+    5391811: ['ซานดิเอโก'], // San Diego
+    5391959: ['ซานฟรานซิสโก'], // San Francisco
+    'CN:*Fujian': ['ฮกเกี้ยน'], // Fujian
+    'JP:*Hokkaido': ['ฮอกไกโด'], // Hokkaido
+    'MM:*Shan State': ['ไทใหญ่'], // Shan State
+    'MM:*Rakhine': ['อาระกัน'], // Rakhine
+    'MY:*Kedah': ['ไทรบุรี'], // Kedah
+    'MY:*Selangor': ['สลังงอร์'], // Selangor
+    'US:*Alaska': ['อลาสก้า'], // Alaska
+    'US:*Louisiana': ['หลุยเซียนา'], // Louisiana
+    'US:Statue of Liberty': ['เทพีเสรีภาพ'], // Statue of Liberty
+    'IT:Colosseum': ['โคลีเซียม'], // Colosseum
+    'CN:Forbidden City': ['กู้กง'], // Forbidden City
+    'BR:Christ the Redeemer': ['รูปปั้นพระเยซู'], // Christ the Redeemer
+    'GR:Acropolis': ['อโครโปลิส'], // Acropolis
+    'IT:Leaning Tower of Pisa': ['หอเอนเมืองปิซา'], // Leaning Tower of Pisa
+    'US:Hollywood Sign': ['ฮอลลีวูด'], // Hollywood Sign
+    'US:Pentagon': ['เพนตากอน'], // Pentagon
+    'ID:Borobudur': ['บรมพุทโธ'], // Borobudur
+    'EG:Great Sphinx of Giza': ['สฟิงซ์'], // Great Sphinx of Giza
+    'CL:Moai': ['เกาะอีสเตอร์'], // Moai
+    'TR:Hagia Sophia': ['สุเหร่าโซเฟีย'], // Hagia Sophia
+    'SA:Mecca': ['เมกกะ'], // Mecca
+    'IL:Western Wall': ['กำแพงร้องไห้'], // Western Wall
+    'US:Walt Disney World': ['ดิสนีย์เวิลด์'], // Walt Disney World
+    'US:Silicon Valley': ['ซิลิคอนวัลเลย์'], // Silicon Valley
+    'GB:Heathrow Airport': ['สนามบินฮีทโธรว์'], // Heathrow Airport
+    'SG:Changi Airport': ['สนามบินชางงี'], // Changi Airport
+    'UA:Pripyat': ['พริเพียต'], // Pripyat
+    'US:Yosemite Valley': ['โยเซมิตี'], // Yosemite Valley
+    'US:Death Valley': ['หุบเขามรณะ'], // Death Valley
+    'BO:Salar de Uyuni': ['ทะเลเกลืออูยูนี'], // Salar de Uyuni
+    'AU:Ayers Rock': ['แอร์สร็อก'], // Ayers Rock
+    'AU:Great Barrier Reef': ['เกรทแบร์ริเออร์รีฟ'], // Great Barrier Reef
+    'VN:Ha Long Bay': ['ฮาลองเบย์'], // Ha Long Bay
+    'TR:Cappadocia': ['คัปปาโดเกีย'], // Cappadocia
+    'BR:Amazon River': ['อเมซอน'], // Amazon River
+    'IN:Bombay': ['บอมเบย์'], // Bombay
+    'UA:Kiev': ['กือยิว'], // Kiev
+    ':Southern Ocean': ['มหาสมุทรแอนตาร์กติก'], // Southern Ocean
   },
 }

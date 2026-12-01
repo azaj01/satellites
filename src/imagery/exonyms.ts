@@ -1,7 +1,7 @@
 /**
  * Place names as the visitor reads them: München for a German, Monaco di Baviera for an Italian, Київ for a Ukrainian,
- * Москва for a Russian, Hà Nội for a Vietnamese, Bécs for a Hungarian, 동해 for a Korean, where the place data says
- * Munich, Kyiv, Moscow, Vienna or Sea of Japan. Display only (geocode.ts displayLabel and displaySublabel,
+ * Москва for a Russian, Hà Nội for a Vietnamese, Bécs for a Hungarian, เชียงใหม่ for a Thai, 동해 for a Korean, where the
+ * place data says Munich, Kyiv, Moscow, Vienna, Chiang Mai or Sea of Japan. Display only (geocode.ts displayLabel and displaySublabel,
  * ui/results/placeName.ts): a Place keeps its English label and sublabel, which the usage stats, record_lookup, links
  * and shares carry, so one town is one row in every language. And search: a query typed the way the visitor's language
  * writes a place (Москва, Ha Noi, Mailand) finds that place in the offline list (./exonymSearch.ts, read by geocode.ts
@@ -9,7 +9,7 @@
  *
  * The names come from the active language's 'exonyms' namespace (src/i18n/en/exonyms.ts gives its format), so each
  * language's table ships with that language only; English has none, and an English page shows every name as it came and
- * downloads nothing for it. A small table is in the language's chunk; a large one (Cyrillic writes every name) is a
+ * downloads nothing for it. A small table is in the language's chunk; a large one (Cyrillic and Thai write every name) is a
  * chunk of its own, fetched at idle once the landing is up (prefetchExonyms) and awaited by everything that shows a
  * place name first (ensureExonyms): a search, a pin, a report, a language switch. The search through a table is a chunk
  * of its own too (./exonymSearch.ts), loaded with it, so English carries none of it. A name must never change after it

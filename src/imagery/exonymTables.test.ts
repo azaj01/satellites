@@ -14,6 +14,7 @@ import {
   RULES,
   serializeDisplay,
   stripAdmin,
+  thaiForm,
   type AltName,
   type DisplayTable,
   type Lang,
@@ -24,12 +25,14 @@ import uk from '@/i18n/uk/exonyms.gen'
 import ru from '@/i18n/ru/exonyms.gen'
 import vi from '@/i18n/vi/exonyms.gen'
 import hu from '@/i18n/hu/exonyms.gen'
+import th from '@/i18n/th/exonyms.gen'
 import deNs from '@/i18n/de/exonyms'
 import itNs from '@/i18n/it/exonyms'
 import ukNs from '@/i18n/uk/exonyms'
 import ruNs from '@/i18n/ru/exonyms'
 import viNs from '@/i18n/vi/exonyms'
 import huNs from '@/i18n/hu/exonyms'
+import thNs from '@/i18n/th/exonyms'
 import { parseExonyms } from './exonyms'
 import { placeKey } from './placeKey'
 
@@ -142,6 +145,28 @@ describe('choosing a name', () => {
     expect(serializeDisplay(t, true)).toBe('')
   })
 
+  it('writes Thai in Thai script, a town and a province of Thailand without their class noun, a region abroad with one', () => {
+    // GeoNames names a town by its municipality or its district as often as by its name.
+    expect(displayName([alt('เทศบาลนครเชียงใหม่')], 'th', { home: true, cc: 'TH' })).toBe('เชียงใหม่')
+    expect(displayName([alt('อำเภอเมืองนนทบุรี')], 'th', { home: true, cc: 'TH' })).toBe('นนทบุรี')
+    expect(displayName([alt('เขตบางรัก'), alt('Bang Rak')], 'th', { home: true, cc: 'TH' })).toBe('บางรัก')
+    // เมือง, นคร and กรุง begin names: never cut.
+    expect(['เมืองพล', 'นครปฐม', 'กรุงเทพมหานคร', 'บ้านฉาง'].map((n) => stripAdmin(n, 'th'))).toEqual(['เมืองพล', 'นครปฐม', 'กรุงเทพมหานคร', 'บ้านฉาง'])
+    expect(displayName([alt('จังหวัดเชียงใหม่')], 'th', { region: true, home: true, cc: 'TH' })).toBe('เชียงใหม่')
+    expect(displayName([alt('แคลิฟอร์เนีย'), alt('รัฐแคลิฟอร์เนีย')], 'th', { region: true, cc: 'US' })).toBe('รัฐแคลิฟอร์เนีย')
+    expect(displayName([alt('จังหวัดเกียวโต')], 'th', { region: true, cc: 'JP' })).toBe('จังหวัดเกียวโต')
+    // Not its script: a romanized name, a Lao one; a number inside a name is.
+    expect([displayName([alt('Chiang Mai')], 'th'), displayName([alt('ວຽງຈັນ')], 'th'), displayName([alt('สะพานพระราม 6')], 'th')]).toEqual([undefined, undefined, 'สะพานพระราม 6'])
+    // A zero-width space, a qualifier, "town, region", sara am typed as two signs, two เ for แ, a space before ฯ.
+    expect(thaiForm('เชียง\u200bใหม่')).toBe('เชียงใหม่')
+    expect([cleanName('ภูเก็ต (เมือง)', 'th'), cleanName('ฟิลาเดลเฟีย, เพนซิลเวเนีย', 'th')]).toEqual(['ภูเก็ต', 'ฟิลาเดลเฟีย'])
+    expect([thaiForm('ลํา\u0e1bาง'), thaiForm('นํ้าพอง'), thaiForm('เเม่สอด'), thaiForm('กรุงเทพ ฯ')]).toEqual(['ลำปาง', 'น้ำพอง', 'แม่สอด', 'กรุงเทพฯ'])
+    // A province named like its capital: its own label, and the geocoders' other spelling of it; Bangkok is no province.
+    const label = (shown: string) => RULES.th.regionLabel!({ shown, cc: 'TH', english: [], alts: [] })
+    expect([label('เชียงใหม่'), label('กรุงเทพมหานคร'), RULES.th.regionLabel!({ shown: 'จังหวัดเกียวโต', cc: 'JP', english: [], alts: [] })]).toEqual(['จังหวัดเชียงใหม่', undefined, undefined])
+    expect(RULES.th.regionForms!({ shown: 'ระนอง', english: ['Ranong province'] })).toEqual(['Ranong', 'Ranong Province'])
+  })
+
   it('cleans each language’s forms (native review, 2026-11-22)', () => {
     // Cyrillic class words in lower case, and no qualifier; Italian's apostrophe; Vietnamese Đ.
     expect(cleanName('Тихий Океан', 'ru')).toBe('Тихий океан')
@@ -209,8 +234,8 @@ describe('building a table', () => {
 })
 
 /** The committed tables, compressed as a browser fetches them (gzip). */
-const TABLES = { de, it: it_, uk, ru, vi, hu }
-const NAMESPACES = { de: deNs, it: itNs, uk: ukNs, ru: ruNs, vi: viNs, hu: huNs }
+const TABLES = { de, it: it_, uk, ru, vi, hu, th }
+const NAMESPACES = { de: deNs, it: itNs, uk: ukNs, ru: ruNs, vi: viNs, hu: huNs, th: thNs }
 const gzip = async (s: string) => (await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()).byteLength
 
 describe('the generated tables', () => {
@@ -311,6 +336,57 @@ describe('the generated tables', () => {
     const shownHu = new Set(Object.values(parseExonyms(hu)).flatMap((m) => [...m.values()]))
     for (const never of ['Kijiv', 'Boroszló', 'Fiume', 'Grác', 'Kisinyov', 'Konstantinápoly', 'Lemberg', 'Leningrád', 'Nándorfehérvár', 'Bodzavásár', 'Nyulak szigete'])
       expect(shownHu).not.toContain(never)
+    // Thai (docs/I18N.md, Place names): Bangkok by its full name, a province bare in a where line with a label of its
+    // own, the Royal Society's spellings abroad, a region abroad with its class noun, the seas as Thai maps name them.
+    expect([name(th, 'TH', 'bangkok'), name(th, 'TH', 'bangkok', true), name(th, 'TH', 'chiang mai'), name(th, 'TH', 'chiang mai', true), name(th, 'TH', 'chiang mai province', true)]).toEqual([
+      'กรุงเทพมหานคร',
+      'กรุงเทพมหานคร',
+      'เชียงใหม่',
+      'เชียงใหม่',
+      'เชียงใหม่',
+    ])
+    expect([parseExonyms(th).labels.get('TH|chiang mai'), parseExonyms(th).labels.get('TH|bangkok')]).toEqual(['จังหวัดเชียงใหม่', undefined])
+    expect([name(th, 'GB', 'london'), name(th, 'RU', 'moscow'), name(th, 'US', 'new york city'), name(th, 'CN', 'beijing'), name(th, 'JP', 'tokyo'), name(th, 'UA', 'kyiv')]).toEqual([
+      'ลอนดอน',
+      'มอสโก',
+      'นิวยอร์ก',
+      'ปักกิ่ง',
+      'โตเกียว',
+      'เคียฟ',
+    ])
+    expect([name(th, 'JP', 'yokohama'), name(th, 'US', 'san francisco'), name(th, 'LA', 'vientiane'), name(th, 'MM', 'yangon'), name(th, 'KH', 'siem reap'), name(th, 'VN', 'ho chi minh city')]).toEqual([
+      'โยโกฮามะ',
+      'แซนแฟรนซิสโก',
+      'เวียงจันทน์',
+      'ย่างกุ้ง',
+      'เสียมราฐ',
+      'นครโฮจิมินห์',
+    ])
+    expect([name(th, 'US', 'california', true), name(th, 'JP', 'kyoto', true), name(th, 'CN', 'guangdong', true), name(th, 'LA', 'champasak province', true), name(th, 'GB', 'england', true)]).toEqual([
+      'รัฐแคลิฟอร์เนีย',
+      'จังหวัดเกียวโต',
+      'มณฑลกวางตุ้ง',
+      'แขวงจำปาศักดิ์',
+      'อังกฤษ',
+    ])
+    expect([name(th, '', 'pacific ocean'), name(th, '', 'persian gulf'), name(th, '', 'arabian gulf'), name(th, '', 'sea of japan'), name(th, '', 'south china sea'), name(th, '', 'gulf of thailand')]).toEqual([
+      'มหาสมุทรแปซิฟิก',
+      'อ่าวเปอร์เซีย',
+      'อ่าวเปอร์เซีย',
+      'ทะเลญี่ปุ่น',
+      'ทะเลจีนใต้',
+      'อ่าวไทย',
+    ])
+    // Cambodia's border provinces by today's common Thai names, in Cambodia as the data has them.
+    expect([name(th, 'KH', 'preah vihear', true), name(th, 'KH', 'siem reap', true)]).toEqual(['จังหวัดพระวิหาร', 'จังหวัดเสียมราฐ'])
+    // A popular spelling, a former name and Bangkok's everyday names find the place and are never shown.
+    for (const alias of ['~Kyiv=กือยิว', '~San Francisco=ซานฟรานซิสโก', '~Osaka=โอซาก้า', '~Ho Chi Minh City=ไซ่ง่อน', '~Bangkok=บางกอก', '~Nakhon Ratchasima=โคราช']) expect(th).toContain(alias)
+    const shownTh = new Set(Object.values(parseExonyms(th)).flatMap((m) => [...m.values()]))
+    for (const never of ['กือยิว', 'ซานฟรานซิสโก', 'ไซ่ง่อน', 'บางกอก', 'โคราช', 'ร่างกุ้ง', 'อ่าวอาหรับ', 'โยะโกะฮะมะ']) expect(shownTh).not.toContain(never)
+    // Thai script only (a number is: สะพานพระราม 6; the landing's copy keeps a few names in Latin letters, th/places.ts),
+    // sara am as one letter, nothing invisible.
+    for (const n of shownTh) if (!/[A-Za-z]/.test(n)) expect(n).toMatch(/^[\u0e01-\u0e3a\u0e40-\u0e4c\u0e50-\u0e59][\u0e01-\u0e3a\u0e40-\u0e4c\u0e50-\u0e59\u0e2f\u0e46\d .()-]*$/)
+    expect(th).not.toMatch(/\u0e4d\u0e32|[\u200b-\u200f\ufeff]/)
     // What the native review (2026-11-22) found wrong, as the guides decide it.
     expect([name(de, 'UA', 'kherson'), name(de, 'UA', 'zaporizhzhya'), name(de, 'CN', 'beijing'), name(de, 'PS', 'west bank', true), name(de, '', 'yellow sea')]).toEqual([
       'Cherson',
@@ -360,12 +436,13 @@ describe('the generated tables', () => {
       ['Gaza', 'Dải Gaza', 'Bờ Tây'],
       ['Crimea', 'Crimea', 'Crimea'],
     ])
-    expect([zones(de), zones(it_), zones(uk), zones(ru), zones(hu)]).toEqual([
+    expect([zones(de), zones(it_), zones(uk), zones(ru), zones(hu), zones(th)]).toEqual([
       ['Gaza', 'Gazastreifen', 'Westjordanland'],
       ['Gaza', 'Striscia di Gaza', 'Cisgiordania'],
       ['Газа', 'Сектор Гази', 'Західний берег'],
       ['Газа', 'Сектор Газа', 'Западный берег реки Иордан'],
       ['Gáza', 'Gázai övezet', 'Ciszjordánia'],
+      ['กาซา', 'ฉนวนกาซา', 'เวสต์แบงก์'],
     ])
     for (const [src, krim] of [
       [de, 'Krim'],
@@ -373,6 +450,7 @@ describe('the generated tables', () => {
       [uk, 'Автономна Республіка Крим'],
       [ru, 'Крым'],
       [hu, 'Krím'],
+      [th, 'ไครเมีย'],
     ])
       expect(crimea(src)).toEqual([krim, krim, krim])
   })
